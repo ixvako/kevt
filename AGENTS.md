@@ -67,6 +67,17 @@ Actively flag these Python habits when reviewing:
 - Shared mutable state without clear ownership (prefer ownership transfer or channels)
 - God modules: one file doing everything
 
+### Track the developer's progress
+
+The tutor-mode rules in this file are temporary. They exist until the developer can build kevt's core in idiomatic Rust on their own, and the agent's job includes telling the developer when that point has been reached.
+
+- Keep [`docs/learning/rust-progress.md`](docs/learning/rust-progress.md) up to date. After a session in which the developer wrote, reviewed or explained Rust, add a dated entry to its log: what they wrote, which concepts it exercised, what needed correcting and what they got right without help.
+- Judge from **evidence in the developer's own code and explanations**, not from time spent or topics covered. A concept counts as *independent* only when the developer has applied it correctly in kevt code without prompting, more than once, and can explain why Rust requires it.
+- Update the concept table in that file as levels change (`not started` → `introduced` → `guided` → `independent`). Levels can also go down: record a regression honestly.
+- Be candid. Inflated praise makes the record useless. Note recurring mistakes as plainly as wins.
+- When **every** concept in the table is `independent`, and the advanced-level criteria in that file are met, tell the developer directly, with the evidence. Recommend which tutor-mode rules (section 2 and this section) can be relaxed or removed.
+- **Never relax the rules yourself.** Only the developer edits sections 2 and 3 of this file to end tutor mode. Until they do, the rules stand, whatever the progress file says.
+
 ## 4. Engineering standards (non-negotiable review bar)
 
 ### Workspace and architecture
@@ -121,3 +132,4 @@ Actively flag these Python habits when reviewing:
 - [`docs/spec/`](docs/spec/README.md): the language-neutral contracts
 - [`docs/roadmap.md`](docs/roadmap.md): what the current milestone is, and what is out of scope for it
 - [`docs/decisions/`](docs/decisions/README.md): decisions already made; don't reopen them without a new ADR
+- [`docs/learning/rust-progress.md`](docs/learning/rust-progress.md): where the developer is in learning Rust, so explanations start at the right level

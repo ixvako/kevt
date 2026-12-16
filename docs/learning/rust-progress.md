@@ -1,0 +1,63 @@
+# Rust learning progress
+
+kevt is also its author's way of learning Rust in public (see [`../../AGENTS.md`](../../AGENTS.md), section 3). This file records that progress from evidence in the code. AI agents keep it up to date; the developer can correct it at any time.
+
+## Levels
+
+| Level | Meaning |
+|---|---|
+| `not started` | Not yet met in kevt work |
+| `introduced` | Explained or seen in an example; not yet written in kevt code |
+| `guided` | Written in kevt code, with hints or corrections needed |
+| `independent` | Written correctly in kevt code without prompting, more than once, and the developer can explain why Rust requires it |
+
+## Concepts
+
+The order roughly follows the [roadmap](../roadmap.md) milestones.
+
+| Concept | Milestone | Level | Evidence (latest) |
+|---|---|---|---|
+| Cargo, workspaces, crates versus modules | M0 | not started | |
+| Ownership, moves and borrowing | M1 | not started | |
+| Structs, enums and pattern matching | M1 | not started | |
+| Newtypes and making invalid states unrepresentable | M1 | not started | |
+| Traits and generics (static dispatch) | M1 | not started | |
+| Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
+| Error design: `Result`, `?`, `thiserror` | M1 | not started | |
+| serde and data modelling | M1 | not started | |
+| Lifetimes in function signatures and structs | M1 | not started | |
+| Testing: unit, property and matrix tests | M1 | not started | |
+| Visibility and public API design, semver | M1 | not started | |
+| Iterators and closures | M1 | not started | |
+| Async with tokio, `Send` and `Sync` | M2 | not started | |
+| Shared state: `Arc`, `Mutex`, channels | M2 | not started | |
+| Platform code with `#[cfg]` | M2 | not started | |
+| `unsafe` and FFI boundaries (Windows APIs) | M2 | not started | |
+| Fault-injection and integration testing | M2 | not started | |
+| Protocol versioning and API stability | M3 | not started | |
+| CLI design with clap | M3 | not started | |
+| Performance reasoning: allocation, cloning, profiling | M3+ | not started | |
+
+## Advanced-level criteria
+
+The agent tells the developer they have reached an advanced level only when **all** of these hold:
+
+1. Every concept above is `independent`.
+2. Over the last several substantial reviews, the developer's code needed no corrections to ownership design, error handling or API shape: only style or domain feedback.
+3. The developer regularly spots Rust-specific problems (needless `.clone()`, a lifetime that is too broad, a missing `Send` bound) before the agent does.
+4. The developer can design a new crate's public API and justify each `pub` item, trait boundary and error type.
+5. The developer has written and explained at least one piece of correct `unsafe` or FFI code, with its safety invariants documented.
+
+When they hold, the agent says so, with the evidence, and recommends which tutor-mode rules to relax. The developer decides.
+
+## Log
+
+Newest first. One dated entry per session: what was written, concepts exercised, what needed correcting, what was done unaided.
+
+<!-- Example:
+### 2027-01-10
+- Wrote `Version` parsing in `kevt-core`.
+- Concepts: enums, `Result`, `thiserror`.
+- Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
+- Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
+-->
