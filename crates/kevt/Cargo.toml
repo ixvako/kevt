@@ -1,0 +1,16 @@
+# Placeholder that reserves the name `kevt` on crates.io (release 0.0.1).
+# The real crates (kevt-core, kevt-engine, ...) are planned in docs/architecture.md.
+# When the M0 workspace is created, add this crate as a member or repurpose it.
+
+[package]
+name = "kevt"
+version = "0.0.1"
+edition = "2024"
+description = "Supervised, cross-platform update engine with probation and automatic rollback. Placeholder release: in design, nothing usable yet."
+license = "MIT"
+repository = "https://github.com/ixvako/kevt"
+readme = "README.md"
+keywords = ["updater", "rollback", "update", "supervisor", "probation"]
+categories = ["os"]
+
+[dependencies]
