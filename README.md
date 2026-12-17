@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/kevt-mark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/kevt-mark-light.svg">
+    <img alt="kevt logo" src="assets/logo/kevt-mark-light.svg" width="96">
+  </picture>
+</p>
+
 # kevt
 
 **A supervised, cross-platform update engine for desktop and server software.**
@@ -58,3 +66,11 @@ kevt is hand-written by its author as a way to learn Rust properly, with AI agen
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## Name and logo
+
+The MIT licence covers kevt's code and documentation. It does **not** cover the kevt name or the logo files in [`assets/logo/`](assets/logo/), which belong to Arkit Patel.
+
+- You may use the name and logo to refer to kevt, for example "built on kevt" or "a distribution of kevt".
+- You may not use them as the name or branding of your own product, distribution or fork. A distribution uses its own name and logo, the way Chrome and Edge do not call themselves Chromium.
+

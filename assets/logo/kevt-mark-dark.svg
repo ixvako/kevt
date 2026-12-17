@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 14 112 112" role="img" aria-label="kevt">
+  <defs><clipPath id="kevt-disc"><path d="M36 60a20 20 0 0 1 40 0z"/></clipPath></defs>
+  <g clip-path="url(#kevt-disc)" fill="#F6F6F4">
+    <rect x="30" y="38" width="52" height="8"/>
+    <rect x="30" y="49" width="52" height="5"/>
+    <rect x="30" y="57" width="52" height="3"/>
+  </g>
+  <path d="M16 64H96L112 56L96 84H24Z" fill="#7C9CFF"/>
+  <path d="M10 96q7-4 14 0t14 0t14 0t14 0t14 0t14 0t14 0" fill="none" stroke="#F6F6F4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
