@@ -17,7 +17,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 
 | Concept | Milestone | Level | Evidence (latest) |
 |---|---|---|---|
-| Cargo, workspaces, crates versus modules | M0 | not started | |
+| Cargo, workspaces, crates versus modules | M0 | introduced | 2026-12-18: installed `rustup`, pinned the toolchain in `rust-toolchain.toml` |
 | Ownership, moves and borrowing | M1 | not started | |
 | Structs, enums and pattern matching | M1 | not started | |
 | Newtypes and making invalid states unrepresentable | M1 | not started | |
@@ -61,3 +61,9 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-18
+- Installed Rust with `rustup` and wrote `rust-toolchain.toml` pinning 1.100.1 with `rustfmt` and `clippy`. No Rust code yet.
+- Concepts: toolchains, editions, `Cargo.toml` versus `Cargo.lock` (explained, not yet used).
+- Corrected: took the toolchain file to be the equivalent of `requirements.txt`; it pins the compiler, while `Cargo.toml` lists dependencies.
+- Unaided: ran the install, wrote the file from a template, and asked how toolchains and library versions stay up to date.
