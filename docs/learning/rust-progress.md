@@ -63,6 +63,7 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 -->
 
 ### 2026-12-19
+- Set up `cargo deny`: allowed MIT in `deny.toml` and got all four checks passing. Explained that a bad dependency can break an always-running updater and the distributions built on it; prompted to add the security risk of running with high privileges.
 - Wrote the root workspace `Cargo.toml`, created `kevt-core` with `cargo new --lib` and `publish = false`; `build` and workspace `clippy` pass.
 - Concepts: workspaces, packages versus crates.
 - Corrected: saw `kevt` as the entry point that imports the other packages; the planned entry points are the binaries, and dependencies are declared per package.
