@@ -67,6 +67,8 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Concepts: workspaces, packages versus crates.
 - Corrected: saw `kevt` as the entry point that imports the other packages; the planned entry points are the binaries, and dependencies are declared per package.
 - Unaided: explained that separate packages separate components and ownership; compared the layout to Django apps.
+- Unaided: identified that the runtime binaries need `main.rs` and the other packages `lib.rs`. Missed that `kevt-cli` needs both. Asked whether `kevt` should re-export the other packages.
+- Created the remaining library and binary packages, including the `[[bin]]` section for `kevt-cli`, all with `publish = false`; `build` and workspace `clippy` pass.
 
 ### 2026-12-18
 - Installed Rust with `rustup` and wrote `rust-toolchain.toml` pinning 1.100.1 with `rustfmt` and `clippy`. No Rust code yet.

@@ -7,5 +7,33 @@ name = "kevt"
 version = "0.0.1"
 
 [[package]]
+name = "kevt-cli"
+version = "0.1.0"
+
+[[package]]
 name = "kevt-core"
+version = "0.1.0"
+
+[[package]]
+name = "kevt-engine"
+version = "0.1.0"
+
+[[package]]
+name = "kevt-feed"
+version = "0.1.0"
+
+[[package]]
+name = "kevt-ipc"
+version = "0.1.0"
+
+[[package]]
+name = "kevt-launcher"
+version = "0.1.0"
+
+[[package]]
+name = "kevt-os"
+version = "0.1.0"
+
+[[package]]
+name = "kevtd"
 version = "0.1.0"

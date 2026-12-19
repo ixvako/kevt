@@ -12,5 +12,6 @@ repository = "https://github.com/ixvako/kevt"
 readme = "README.md"
 keywords = ["updater", "rollback", "update", "supervisor", "probation"]
 categories = ["os"]
+publish = false
 
 [dependencies]
