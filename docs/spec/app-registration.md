@@ -14,6 +14,7 @@ An application's own installer registers it with a kevt distribution by writing 
 spec_version = 1
 id = "com.acme.monitor"            # stable, reverse-DNS style
 name = "Acme Monitor"
+version_scheme = "semver"          # semver, calver, windows or build; fixed once registered
 
 [install]
 kind = "exec"                      # see installer.md
@@ -39,6 +40,7 @@ interval = "30s"
 ## Rules
 
 - `id` must be unique within a distribution and never changes for the life of the app.
+- `version_scheme` is required and never changes for the life of the app ([ADR 0003](../decisions/0003-fixed-version-schemes.md)). A registration that changes it is rejected with a version scheme error.
 - A locked distribution ignores any `source` that isn't one of its own.
 - kevt validates the file on load and reports invalid registrations instead of guessing.
 

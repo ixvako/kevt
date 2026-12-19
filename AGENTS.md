@@ -121,6 +121,7 @@ The tutor-mode rules in this file are temporary. They exist until the developer 
 
 ## 5. Open-source hygiene
 
+- Pull requests follow [`CONTRIBUTING.md`](CONTRIBUTING.md) and fill in [the template](.github/pull_request_template.md), including which parts an agent wrote.
 - kevt is vendor-neutral. Never add references to a specific company, customer, internal system, endpoint or downstream product. Examples use placeholder names such as "Acme".
 - Never copy text, schemas or code from proprietary sources into this repository.
 - Specs in [`docs/spec/`](docs/spec/README.md) are contracts other languages implement against. A change to a spec is a versioned change, recorded in an ADR when it alters behaviour.

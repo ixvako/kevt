@@ -19,6 +19,8 @@ A distribution is a vendor's own build of kevt, the way Chrome and Edge build on
 
 The safety model ([`safety-model.md`](safety-model.md)) is not configurable. A distribution can make the engine *stricter* (lock sources, disable manual downgrade) but never looser (skip verification, skip the journal, skip probation).
 
+Version schemes are not configurable either: kevt supports a fixed set, and a distribution cannot add its own ([ADR 0003](decisions/0003-fixed-version-schemes.md)).
+
 ## Shape of a distribution repository
 
 ```text

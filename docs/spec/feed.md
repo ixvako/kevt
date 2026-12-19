@@ -42,6 +42,16 @@ A feed tells kevt which releases exist for which apps, where to get them, and wh
 }
 ```
 
+## Versions
+
+Each app uses one of four schemes: SemVer, CalVer (`YYYY.MM.MICRO`), Windows four-part or sequential build number. The set is fixed ([ADR 0003](../decisions/0003-fixed-version-schemes.md)).
+
+- The scheme is the one declared in the app's [registration](app-registration.md), never guessed. A publisher who changes numbering style in a way that still parses is not detected.
+- Versions are compared only within one scheme.
+- Numeric parts compare as numbers, and a pre-release comes before its final release.
+- SemVer build metadata is ignored when ordering.
+- A release whose version does not parse under that scheme fails with a version scheme error.
+
 ## Verification rules
 
 kevt rejects, and reports, a feed that:

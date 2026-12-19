@@ -14,6 +14,14 @@ Scope rule: work belongs to the current milestone, or it waits. "Wouldn't it be 
 
 ## M1: `kevt-core` 0.1, the trusted core
 
+**Before you start** (the developer writes this code; see [`../AGENTS.md`](../AGENTS.md)):
+
+- Begin with the `Version` type, following [ADR 0003](decisions/0003-fixed-version-schemes.md). Start with sequential build numbers, the simplest scheme, then Windows four-part, CalVer and SemVer.
+- Document this limitation on the `Version` type itself: each app's scheme is fixed at registration, so if a publisher changes numbering style and the new versions still parse under that scheme, kevt cannot tell.
+- Test SemVer ordering against the precedence examples in the SemVer specification, including that build metadata is ignored.
+- `kevt-core` still holds the `add` example from `cargo new`; replace it.
+- Keep `publish = false` on `kevt-core` until 0.1 is ready to release.
+
 - `Version` type and ordering
 - App, release and feed model with serde ([`spec/feed.md`](spec/feed.md))
 - Signed envelope: canonical bytes, Ed25519 verification, key ids, expiry, monotonic counter
@@ -75,3 +83,4 @@ Scope rule: work belongs to the current milestone, or it waits. "Wouldn't it be 
 - Key rotation and signature thresholds
 - Staged rollouts and delta updates
 - MSI and MSIX installer types
+- Selectable CalVer layouts and fuller SemVer support ([ADR 0003](decisions/0003-fixed-version-schemes.md))
