@@ -17,7 +17,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 
 | Concept | Milestone | Level | Evidence (latest) |
 |---|---|---|---|
-| Cargo, workspaces, crates versus modules | M0 | introduced | 2026-12-18: pinned the toolchain, ran `build`, `fmt`, `clippy`, and published `kevt` 0.0.1 with guidance |
+| Cargo, workspaces, crates versus modules | M0 | guided | 2026-12-19: wrote the workspace manifest from a template and added `kevt-core` |
 | Ownership, moves and borrowing | M1 | not started | |
 | Structs, enums and pattern matching | M1 | not started | |
 | Newtypes and making invalid states unrepresentable | M1 | not started | |
@@ -61,6 +61,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-19
+- Wrote the root workspace `Cargo.toml`, created `kevt-core` with `cargo new --lib` and `publish = false`; `build` and workspace `clippy` pass.
+- Concepts: workspaces, packages versus crates.
+- Corrected: saw `kevt` as the entry point that imports the other packages; the planned entry points are the binaries, and dependencies are declared per package.
+- Unaided: explained that separate packages separate components and ownership; compared the layout to Django apps.
 
 ### 2026-12-18
 - Installed Rust with `rustup` and wrote `rust-toolchain.toml` pinning 1.100.1 with `rustfmt` and `clippy`. No Rust code yet.
