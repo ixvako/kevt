@@ -18,16 +18,16 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 | Concept | Milestone | Level | Evidence (latest) |
 |---|---|---|---|
 | Cargo, workspaces, crates versus modules | M0 | guided | 2026-12-19: wrote the workspace manifest from a template and added `kevt-core` |
-| Ownership, moves and borrowing | M1 | not started | |
-| Structs, enums and pattern matching | M1 | not started | |
-| Newtypes and making invalid states unrepresentable | M1 | not started | |
-| Traits and generics (static dispatch) | M1 | not started | |
+| Ownership, moves and borrowing | M1 | guided | 2026-12-20: hit a use-after-move (E0382) with `max`; derived `Copy` after explanation |
+| Structs, enums and pattern matching | M1 | guided | 2026-12-19: wrote the `BuildNumber` tuple struct and `impl` block from an example |
+| Newtypes and making invalid states unrepresentable | M1 | guided | 2026-12-19: wrote `BuildNumber(u64)` with a private field, with guidance |
+| Traits and generics (static dispatch) | M1 | guided | 2026-12-20: derived comparison and copy traits; generics not met yet |
 | Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
 | Error design: `Result`, `?`, `thiserror` | M1 | not started | |
 | serde and data modelling | M1 | not started | |
 | Lifetimes in function signatures and structs | M1 | not started | |
-| Testing: unit, property and matrix tests | M1 | not started | |
-| Visibility and public API design, semver | M1 | not started | |
+| Testing: unit, property and matrix tests | M1 | guided | 2026-12-20: wrote greater, less, equal and `max` tests with `assert!` and `assert_eq!` |
+| Visibility and public API design, semver | M1 | guided | 2026-12-19: private field and `pub use` re-export; triggered and fixed the private-field error |
 | Iterators and closures | M1 | not started | |
 | Async with tokio, `Send` and `Sync` | M2 | not started | |
 | Shared state: `Arc`, `Mutex`, channels | M2 | not started | |
@@ -61,6 +61,18 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-20
+- Added ordering to `BuildNumber`: derived `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Clone`, `Copy`, and wrote comparison tests.
+- Concepts: derived traits, field-by-field ordering, moves, `Copy` versus `Clone`.
+- Corrected: read derived ordering on two fields as an "and" of both; started with only the `Partial` traits; hit a use-after-move and first worked around it by building a second value. "Some pairs versus every pair" needed a second explanation.
+- Unaided: tried two fields to probe the ordering; combined the derive lists; explained why `Copy` suits a number and explicit `clone` suits text.
+
+### 2026-12-19 (M1, first code)
+- Wrote `BuildNumber` in `kevt-core/src/version.rs` with `new`, doc comments and a printing test, replacing the `add` example.
+- Concepts: newtypes, `impl` blocks, module privacy, `derive(Debug)`, expression return values, doc comments.
+- Corrected: took the struct for a class and `new` for a language constructor; wrote `////` (an ordinary comment) for `///`; put the type's limitation on `new`; first expected an error where kevt would see a downgrade.
+- Unaided: chose `u64` with a reason; asked why the field should be private when `new` accepts any value, and why `Self(number)` has no semicolon.
 
 ### 2026-12-19
 - Milestone M0 complete: CI and Dependabot (both drafted by the agent and explained) pass on GitHub.
