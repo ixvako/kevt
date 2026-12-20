@@ -23,7 +23,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 | Newtypes and making invalid states unrepresentable | M1 | guided | 2026-12-19: wrote `BuildNumber(u64)` with a private field, with guidance |
 | Traits and generics (static dispatch) | M1 | guided | 2026-12-20: derived comparison and copy traits; generics not met yet |
 | Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
-| Error design: `Result`, `?`, `thiserror` | M1 | not started | |
+| Error design: `Result`, `?`, `thiserror` | M1 | guided | 2026-12-21: wrote `VersionError` and `parse` returning it; `?` and `thiserror` not met yet |
 | serde and data modelling | M1 | not started | |
 | Lifetimes in function signatures and structs | M1 | not started | |
 | Testing: unit, property and matrix tests | M1 | guided | 2026-12-20: wrote greater, less, equal and `max` tests with `assert!` and `assert_eq!` |
@@ -61,6 +61,20 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-21
+- Wrote `VersionError` and `BuildNumber::parse`, with tests for valid, empty, non-digit, negative, signed, leading-zero and too-large input.
+- Concepts: error enums, `Result`, `match`, `&str` borrowing, generics (`parse::<u64>`), early return, `matches!`.
+- Corrected: first variant names (`Invalid`) did not say what was wrong; missed the too-large case in tests; test names said "trailing" for leading zeros.
+- Unaided: wrote `parse` with `match` and no `unwrap` from a signature description and an example; added the `+` check from a hint.
+
+### 2026-12-20 (concepts, parsing design, `Result` practice)
+- Revisited ownership, borrowing and traits after saying they had arrived too fast to learn.
+- Explained back: a second by-value call fails because ownership moved; preferred fixing the function to borrow.
+- Corrected: compared a move to C++ call by reference; thought `&` at either the signature or the call site would do.
+- Asked unprompted why borrow instead of clone, whether values are immutable by default, and what problem ownership solves.
+- Practice code: matched `Ok` and `Err` for two calls, without `unwrap`, after an explanation and example.
+- Parsing design: accept `2301` and `007` (as 7); reject empty, non-digit and negative input.
 
 ### 2026-12-20
 - Added ordering to `BuildNumber`: derived `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Clone`, `Copy`, and wrote comparison tests.

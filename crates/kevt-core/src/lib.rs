@@ -4,3 +4,4 @@
 
 mod version;
 pub use version::BuildNumber;
+pub use version::VersionError;
