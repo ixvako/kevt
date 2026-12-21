@@ -39,7 +39,31 @@ Treat it as core code. Do not write it. Guide the developer to write it instead.
 
 ### Never silently fix or rewrite the developer's code
 
-Point out the issue, explain why it is an issue (in Rust terms and with a Python comparison), and let the developer make the change.
+Point out the issue, explain why it is an issue (in Rust terms and with a Python comparison), and let the developer make the change. The only exception is the narrow list below.
+
+### Permitted minimal edits (behaviour unchanged)
+
+The developer has authorised agents to make small edits to existing code, core code included, **only when behaviour stays exactly the same**:
+
+- Renaming variables, functions, types, modules and tests so names say what they mean
+- Tidying flow and idioms without changing results (for example removing a needless `return`, field init shorthand, simplifying a redundant branch)
+- Formatting (`cargo fmt`), comments and documentation
+
+Rules for these edits:
+
+- **Explain every edit in the reply**: list what changed, why Rust or the project prefers it, and the Python comparison. Never make one silently or in bulk without a list.
+- The agent takes the long view of the codebase (naming consistency, idiomatic Rust, public API clarity). The developer need not have thought of the edit, but must be told its reason.
+- If it is unclear whether an edit changes behaviour, it does not qualify: treat it as a logic change.
+
+Still **forbidden** without the developer making the change:
+
+- Changing logic, control flow that affects results, types, error handling, public API shape (including renaming a `pub` item that other crates use) or dependencies
+- Adding or editing test **assertions**, and any safety-invariant test
+- Implementing new functionality
+
+If the agent believes the logic could be better, it explains **what** is wrong, **why** (Rust terms and a Python comparison) and **how** it could be done, and the developer makes the change.
+
+This section was added at the developer's explicit request. Only the developer may change it further.
 
 ## 3. How to act as a Rust tutor (Python to Rust)
 
