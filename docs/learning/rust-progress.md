@@ -19,16 +19,16 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 |---|---|---|---|
 | Cargo, workspaces, crates versus modules | M0 | guided | 2026-12-19: wrote the workspace manifest from a template and added `kevt-core` |
 | Ownership, moves and borrowing | M1 | guided | 2026-12-20: hit a use-after-move (E0382) with `max`; derived `Copy` after explanation |
-| Structs, enums and pattern matching | M1 | guided | 2026-12-19: wrote the `BuildNumber` tuple struct and `impl` block from an example |
+| Structs, enums and pattern matching | M1 | guided | 2026-12-22: wrote a named-field struct and an error enum with five variants; nested `match` and `matches!` in tests; no data-carrying variants yet |
 | Newtypes and making invalid states unrepresentable | M1 | guided | 2026-12-19: wrote `BuildNumber(u64)` with a private field, with guidance |
-| Traits and generics (static dispatch) | M1 | guided | 2026-12-20: derived comparison and copy traits; generics not met yet |
+| Traits and generics (static dispatch) | M1 | guided | 2026-12-22: derived six traits and explained why ordering follows field order; used `parse::<u64>` and `u16::try_from`; has not written a trait or generic function |
 | Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
-| Error design: `Result`, `?`, `thiserror` | M1 | guided | 2026-12-21: wrote `VersionError` and `parse` returning it; `?` and `thiserror` not met yet |
+| Error design: `Result`, `?`, `thiserror` | M1 | guided | 2026-12-22: wrote `VersionError`, mapped four failure cases to variants with reasons, used `?` in `parse` and `parse_part`; `thiserror` and `Display` not met yet |
 | serde and data modelling | M1 | not started | |
 | Lifetimes in function signatures and structs | M1 | not started | |
-| Testing: unit, property and matrix tests | M1 | guided | 2026-12-20: wrote greater, less, equal and `max` tests with `assert!` and `assert_eq!` |
+| Testing: unit, property and matrix tests | M1 | guided | 2026-12-22: 25 unit tests, written from a table of accepted and rejected inputs, which caught the `parts[0]` bug; no property tests yet |
 | Visibility and public API design, semver | M1 | guided | 2026-12-19: private field and `pub use` re-export; triggered and fixed the private-field error |
-| Iterators and closures | M1 | not started | |
+| Iterators and closures | M1 | introduced | 2026-12-22: used `split('.').collect()` from an example; closures not met |
 | Async with tokio, `Send` and `Sync` | M2 | not started | |
 | Shared state: `Arc`, `Mutex`, channels | M2 | not started | |
 | Platform code with `#[cfg]` | M2 | not started | |
@@ -61,6 +61,16 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-22
+- Wrote `WindowsVersionNumber` (named-field struct, four `u16` parts, derived ordering) and tests for ordering, including a major-beats-other-parts test.
+- Concepts: named-field structs, derived ordering follows field declaration order, field init shorthand.
+- Corrected: mixed `u32`/`u64` part widths were chosen without a reason; moved to `u16` to match Windows after discussing what wider parts would accept. Still has a needless `return` at the end of `new`, flagged by clippy.
+- Later the same day: wrote `WindowsVersionNumber::parse` (split, count check, per-part parse with `u16::try_from`), reusing `BuildNumber::parse` through a helper `parse_part`, with 9 parse tests. Replaced four `match`/`return Err` blocks with `?`, and also applied it in `parse_part` where only the other `match` had been expected.
+- Concepts: iterators (`split`, `collect`), borrowed slices, `Vec`, `TryFrom`, early return with `?`.
+- Corrected: copy-paste bug (`parts[0]` used for build and revision), caught by the tests; clippy flagged a needless `return` and needless `&` borrows. Idioms flagged twice in one session, both fixed after being pointed out. Still to learn: `map_err` for the remaining `match` in `parse_part`.
+- Unaided: found `try_from` on their own; chose `u16` for every part to match Windows; asked why borrow instead of clone; reasoned the failing tests back to a logic error.
+- Unaided: explained that derived comparison goes left to right in field order; added the major-beats-everything test without being given its code; used field init shorthand after it was pointed out.
 
 ### 2026-12-21
 - Wrote `VersionError` and `BuildNumber::parse`, with tests for valid, empty, non-digit, negative, signed, leading-zero and too-large input.
