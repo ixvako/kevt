@@ -70,6 +70,10 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Concepts: iterators (`split`, `collect`), borrowed slices, `Vec`, `TryFrom`, early return with `?`.
 - Corrected: copy-paste bug (`parts[0]` used for build and revision), caught by the tests; clippy flagged a needless `return` and needless `&` borrows. Idioms flagged twice in one session, both fixed after being pointed out. Still to learn: `map_err` for the remaining `match` in `parse_part`.
 - Unaided: found `try_from` on their own; chose `u16` for every part to match Windows; asked why borrow instead of clone; reasoned the failing tests back to a logic error.
+- CalVer (`CalendarVersion`, `YYYY.MM.MICRO`): wrote the type, a validating `new` returning `Result`, and `parse` going through `new`, from a design table made with the agent. The agent wrote the 34 unit tests from that table, under the new `AGENTS.md` rule.
+- Concepts: constructors that can fail, one validation gate, inclusive ranges (`..=`, `contains`), `expect` in tests, order of error checks.
+- Corrected: no layout check on the year; month length checked before the number (breaking "number problems first"); missing derives; manual range comparison instead of `contains`. All four fixed after review; the tests confirmed the final behaviour.
+- Unaided: designed the strict rules and the `new`/`parse` split; reused `BuildNumber::parse` and `?` without a prompt; asked whether a range builds a list.
 - Unaided: explained that derived comparison goes left to right in field order; added the major-beats-everything test without being given its code; used field init shorthand after it was pointed out.
 
 ### 2026-12-21
