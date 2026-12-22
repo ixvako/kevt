@@ -58,10 +58,21 @@ Rules for these edits:
 Still **forbidden** without the developer making the change:
 
 - Changing logic, control flow that affects results, types, error handling, public API shape (including renaming a `pub` item that other crates use) or dependencies
-- Adding or editing test **assertions**, and any safety-invariant test
+- Writing or editing **safety-invariant tests** (policy matrix, journal replay, signature and counter rejection, anything encoding [`docs/safety-model.md`](docs/safety-model.md)), or any test the developer wrote, other than renaming
+- Weakening, deleting or rewriting an assertion so that a failing test passes
 - Implementing new functionality
 
 If the agent believes the logic could be better, it explains **what** is wrong, **why** (Rust terms and a Python comparison) and **how** it could be done, and the developer makes the change.
+
+### Agents write the routine unit tests
+
+The developer has delegated the repetitive part of testing to agents, because it is where a single person misses cases. Agents **may write unit tests, including assertions**, for pure logic such as parsing, ordering and validation, under these rules:
+
+- **The behaviour comes from the developer.** Before writing tests, agree the rules in a table of inputs and expected results (as the developer did for build numbers and Windows versions). Tests encode that table. The agent does not invent behaviour.
+- **Go looking for gaps.** After the agreed cases, the agent proposes extra edge cases it thinks could break the code (boundaries, empty or odd input, ordering ties, order of checks) and asks the developer to approve any that add or change behaviour.
+- **Never bend a test to fit the code.** If a test fails, the agent reports which rule the code breaks and explains why, and the developer fixes the code. A test changes only when the developer changes the rule.
+- **Explain and organise.** Name each test after the rule it checks (`parse_rejects_plus_sign`), and group tests by behaviour. In the reply, summarise what the tests cover and what they do not. Nothing is committed until the developer has read the tests.
+- **Still the developer's:** safety-invariant tests and property or matrix tests for the safety model. The developer also writes tests aimed at breaking the logic. The agent may suggest cases but does not write these.
 
 This section was added at the developer's explicit request. Only the developer may change it further.
 
