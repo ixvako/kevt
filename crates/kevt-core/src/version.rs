@@ -1,3 +1,4 @@
+use std::cmp::Ordering;
 use std::num::IntErrorKind;
 
 /// A sequential build number, such as `2301`.
@@ -61,6 +62,8 @@ pub enum VersionError {
     /// The text had the right layout but described an impossible date, such as
     /// month `13` or a year outside 1000 to 9999.
     InvalidCalendarValue,
+    InvalidCharacter,
+    LeadingZero,
 }
 
 /// A Windows four-part version, such as `1.5.0.2301`.
@@ -220,6 +223,49 @@ impl CalendarVersion {
             Ok(number) => Ok(number),
             Err(_) => Err(VersionError::NumberOutOfRange),
         }
+    }
+}
+
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd)]
+enum PreReleaseIdentifier {
+    Number(u64),
+    Text(String),
+}
+#[derive(Debug)]
+pub struct SemanticVersion {
+    major: u64,
+    minor: u64,
+    patch: u64,
+    prerelease: Vec<PreReleaseIdentifier>,
+    build: Vec<String>,
+
+}
+
+impl SemanticVersion {
+    pub fn new(major: u64, minor: u64, patch: u64, prerelease: Vec<PreReleaseIdentifier>, build: Vec<String>) -> Self {
+        Self {major, minor, patch, prerelease, build}
+    }
+    pub fn parse(text: &str) -> Result<Self, VersionError> {
+        let parts: Vec<&str> = text.split('.').collect();
+        let prerelease: Vec<PreReleaseIdentifier> = vec![PreReleaseIdentifier::Number(0), PreReleaseIdentifier::Text(String::from(""))];
+        let build: Vec<String> = vec![String::from("")];
+        Ok(SemanticVersion::new(0, 0, 0, prerelease, build))
+    }
+}
+impl PartialEq for SemanticVersion {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+impl Eq for SemanticVersion {}
+impl PartialOrd for SemanticVersion {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for SemanticVersion {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.major.cmp(&other.major)
     }
 }
 #[cfg(test)]
@@ -664,5 +710,318 @@ mod tests {
     #[test]
     fn calendar_equal_versions_are_equal() {
         assert_eq!(calver(2026, 12, 1), calver(2026, 12, 1));
+    }
+
+    // SemanticVersion: helpers. The ordering tests go through `parse`, so they
+    // do not depend on how the struct stores its fields.
+    fn semver(text: &str) -> SemanticVersion {
+        SemanticVersion::parse(text).expect("test text is a valid semantic version")
+    }
+
+    /// Asserts `older < newer` through every comparison route, so `Ord`,
+    /// `PartialOrd` and the operators cannot disagree with each other.
+    fn assert_older(older: &str, newer: &str) {
+        let (older, newer) = (semver(older), semver(newer));
+        assert_eq!(older.cmp(&newer), std::cmp::Ordering::Less);
+        assert_eq!(newer.cmp(&older), std::cmp::Ordering::Greater);
+        assert_eq!(older.partial_cmp(&newer), Some(std::cmp::Ordering::Less));
+        assert!(older < newer);
+        assert!(newer > older);
+        assert!(older != newer);
+    }
+
+    /// Asserts the two texts are the same version, through every route.
+    fn assert_same_version(left: &str, right: &str) {
+        let (left, right) = (semver(left), semver(right));
+        assert_eq!(left.cmp(&right), std::cmp::Ordering::Equal);
+        assert_eq!(right.cmp(&left), std::cmp::Ordering::Equal);
+        assert_eq!(left.partial_cmp(&right), Some(std::cmp::Ordering::Equal));
+        assert!(left == right);
+    }
+
+    // SemanticVersion::parse: valid text
+    #[test]
+    fn semver_parse_accepts_plain_version() {
+        assert!(SemanticVersion::parse("1.5.0").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_all_zero_version() {
+        // A lone `0` is not a leading zero.
+        assert!(SemanticVersion::parse("0.0.0").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_dotted_prerelease() {
+        assert!(SemanticVersion::parse("1.0.0-alpha.1").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_zero_as_numeric_prerelease_identifier() {
+        assert!(SemanticVersion::parse("1.0.0-0").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_leading_zero_in_text_identifier() {
+        // `0a` is not all digits, so it is text and the leading-zero rule does not apply.
+        assert!(SemanticVersion::parse("1.0.0-0a").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_hyphen_inside_prerelease_identifier() {
+        assert!(SemanticVersion::parse("1.0.0-alpha-1").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_build_metadata() {
+        assert!(SemanticVersion::parse("1.0.0+build.5").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_leading_zeros_in_build_metadata() {
+        assert!(SemanticVersion::parse("1.0.0+001").is_ok());
+    }
+    #[test]
+    fn semver_parse_accepts_prerelease_and_build_together() {
+        assert!(SemanticVersion::parse("1.0.0-rc.1+sha.abc").is_ok());
+    }
+
+    // SemanticVersion::parse: how the text is split into identifiers.
+    // These check the split by comparing, since the fields are private.
+    #[test]
+    fn semver_parse_keeps_hyphenated_text_as_one_identifier() {
+        // `alpha-1` is one text identifier, so it is longer than `alpha` and
+        // sorts after the two-identifier `alpha.1`, whose first identifier is `alpha`.
+        assert_older("1.0.0-alpha.1", "1.0.0-alpha-1");
+    }
+    #[test]
+    fn semver_parse_treats_digit_only_identifier_as_number() {
+        // As numbers 2 < 10. As text "10" < "2", so this fails if parsed as text.
+        assert_older("1.0.0-2", "1.0.0-10");
+    }
+    #[test]
+    fn semver_parse_treats_zero_prefixed_letters_as_text() {
+        // Text sorts after any number.
+        assert_older("1.0.0-99", "1.0.0-0a");
+    }
+
+    // SemanticVersion::parse: rejected text
+    #[test]
+    fn semver_parse_rejects_empty_text() {
+        assert!(matches!(
+            SemanticVersion::parse(""),
+            Err(VersionError::Empty)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_two_parts() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0"),
+            Err(VersionError::WrongPartCount)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_four_parts() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0.0"),
+            Err(VersionError::WrongPartCount)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_empty_core_part() {
+        assert!(matches!(
+            SemanticVersion::parse("1..0"),
+            Err(VersionError::Empty)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_letters_in_core_part() {
+        assert!(matches!(
+            SemanticVersion::parse("1.x.0"),
+            Err(VersionError::NotParsable)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_v_prefix() {
+        assert!(matches!(
+            SemanticVersion::parse("v1.0.0"),
+            Err(VersionError::NotParsable)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_leading_space() {
+        assert!(matches!(
+            SemanticVersion::parse(" 1.0.0"),
+            Err(VersionError::NotParsable)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_leading_hyphen() {
+        // A pre-release with no core before it: the text as a whole is not a version.
+        assert!(matches!(
+            SemanticVersion::parse("-1.0.0"),
+            Err(VersionError::NotParsable)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_leading_zero_in_core_part() {
+        assert!(matches!(
+            SemanticVersion::parse("01.0.0"),
+            Err(VersionError::LeadingZero)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_core_number_too_large() {
+        assert!(matches!(
+            SemanticVersion::parse("99999999999999999999.0.0"),
+            Err(VersionError::NumberOutOfRange)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_leading_zero_in_numeric_prerelease_identifier() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-01"),
+            Err(VersionError::LeadingZero)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_all_zero_numeric_prerelease_identifier_longer_than_one() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-00"),
+            Err(VersionError::LeadingZero)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_prerelease_number_too_large() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-99999999999999999999"),
+            Err(VersionError::NumberOutOfRange)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_empty_prerelease() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-"),
+            Err(VersionError::Empty)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_empty_build_metadata() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0+"),
+            Err(VersionError::Empty)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_empty_prerelease_identifier() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-a..b"),
+            Err(VersionError::Empty)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_empty_build_identifier() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0+a..b"),
+            Err(VersionError::Empty)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_non_ascii_in_prerelease() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-é"),
+            Err(VersionError::InvalidCharacter)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_underscore_in_prerelease() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-a_b"),
+            Err(VersionError::InvalidCharacter)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_space_in_prerelease() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0-a b"),
+            Err(VersionError::InvalidCharacter)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_second_plus_in_build_metadata() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0+a+b"),
+            Err(VersionError::InvalidCharacter)
+        ));
+    }
+    #[test]
+    fn semver_parse_rejects_invalid_character_in_build_metadata() {
+        assert!(matches!(
+            SemanticVersion::parse("1.0.0+a_b"),
+            Err(VersionError::InvalidCharacter)
+        ));
+    }
+
+    // SemanticVersion: ordering of the numeric core
+    #[test]
+    fn semver_orders_minor_as_number_not_text() {
+        assert_older("1.9.0", "1.10.0");
+    }
+    #[test]
+    fn semver_orders_patch_as_number_not_text() {
+        assert_older("1.0.9", "1.0.10");
+    }
+    #[test]
+    fn semver_orders_major_before_minor_and_patch() {
+        assert_older("1.99.99", "2.0.0");
+    }
+    #[test]
+    fn semver_orders_minor_before_patch() {
+        assert_older("1.1.99", "1.2.0");
+    }
+
+    // SemanticVersion: ordering of pre-releases
+    #[test]
+    fn semver_orders_prerelease_before_its_release() {
+        assert_older("1.0.0-alpha", "1.0.0");
+    }
+    #[test]
+    fn semver_orders_prerelease_of_next_core_after_previous_release() {
+        // The core is compared first: a pre-release does not drop below an older release.
+        assert_older("1.9.9", "2.0.0-alpha");
+    }
+    #[test]
+    fn semver_orders_numeric_identifier_before_text_identifier() {
+        assert_older("1.0.0-1", "1.0.0-alpha");
+    }
+    #[test]
+    fn semver_orders_shorter_prerelease_first_when_prefix_equal() {
+        assert_older("1.0.0-alpha", "1.0.0-alpha.1");
+    }
+    #[test]
+    fn semver_orders_numeric_identifiers_as_numbers() {
+        assert_older("1.0.0-beta.2", "1.0.0-beta.11");
+    }
+    #[test]
+    fn semver_orders_text_identifiers_case_sensitively() {
+        // ASCII order: uppercase sorts before lowercase. Case-insensitive
+        // comparison is deferred (see ADR 0003, later additions).
+        assert_older("1.0.0-Alpha", "1.0.0-alpha");
+    }
+
+    // SemanticVersion: equality and build metadata
+    #[test]
+    fn semver_equal_versions_are_equal() {
+        assert_same_version("1.5.0", "1.5.0");
+    }
+    #[test]
+    fn semver_ignores_build_metadata_when_ordering() {
+        assert_same_version("1.0.0+1", "1.0.0+2");
+    }
+    #[test]
+    fn semver_ignores_build_metadata_on_prereleases() {
+        assert_same_version("1.0.0-rc.1+a", "1.0.0-rc.1+b");
+    }
+    #[test]
+    fn semver_version_with_and_without_build_metadata_are_equal() {
+        assert_same_version("1.0.0", "1.0.0+build.5");
+    }
+    #[test]
+    fn semver_accepts_build_metadata_number_too_large_for_u64() {
+        // Build identifiers are never compared as numbers, so size does not matter.
+        assert!(SemanticVersion::parse("1.0.0+99999999999999999999").is_ok());
     }
 }
