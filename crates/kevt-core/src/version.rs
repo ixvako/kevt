@@ -62,7 +62,11 @@ pub enum VersionError {
     /// The text had the right layout but described an impossible date, such as
     /// month `13` or a year outside 1000 to 9999.
     InvalidCalendarValue,
+    /// A character is not allowed in this part of the text, such as `_`, a
+    /// space or a non-ASCII letter in a SemVer pre-release or build identifier.
     InvalidCharacter,
+    /// A number has a leading zero where the scheme forbids one, such as `01`
+    /// in the SemVer text `01.0.0` or `1.0.0-01`.
     LeadingZero,
 }
 
@@ -226,11 +230,49 @@ impl CalendarVersion {
     }
 }
 
+/// One dot-separated identifier of a SemVer pre-release, such as `beta` or `11`
+/// in `1.0.0-beta.11`.
+///
+/// The derived ordering is the SemVer ordering, because of the order of the
+/// variants: `Number` is declared first, so every number sorts before any text.
+/// Numbers then compare by value, and text compares byte by byte in ASCII
+/// order (case-sensitive). Do not reorder the variants.
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd)]
 enum PreReleaseIdentifier {
+    /// A digit-only identifier with no leading zero, compared as a number.
     Number(u64),
+    /// Any other identifier, such as `alpha`, `0a` or `alpha-1`.
     Text(String),
 }
+
+/// The `major.minor.patch` part of a SemVer text, before any `-` or `+`.
+#[derive(Debug)]
+struct CoreSemanticVersion {
+    major: u64,
+    minor: u64,
+    patch: u64,
+}
+
+/// A semantic version, such as `1.5.0-beta.1+build.7`.
+///
+/// Versions are ordered by `major`, `minor` and `patch` as numbers. A version
+/// with a pre-release is older than the same version without one, and
+/// pre-release identifiers are compared one by one, as the SemVer specification
+/// describes. The only way to get a value is [`SemanticVersion::parse`], so
+/// every value has been checked.
+///
+/// # Limitations
+///
+/// - The text must be strict SemVer: no leading `v`, no spaces, no leading
+///   zeros in numbers, and exactly three numeric parts.
+/// - Text identifiers in a pre-release compare case-sensitively, in ASCII order,
+///   as the specification says: `Alpha` is older than `alpha`. Case-insensitive
+///   comparison is not supported yet.
+/// - Build metadata (the part after `+`) is validated and kept, but ignored when
+///   comparing: `1.0.0+1` and `1.0.0+2` are the same version. It is not used to
+///   decide whether a release is an upgrade, and it can not be printed back yet.
+/// - Ranges such as `^1.2`, version bumping and `serde` support are not
+///   provided.
 #[derive(Debug)]
 pub struct SemanticVersion {
     major: u64,
@@ -242,14 +284,159 @@ pub struct SemanticVersion {
 }
 
 impl SemanticVersion {
-    pub fn new(major: u64, minor: u64, patch: u64, prerelease: Vec<PreReleaseIdentifier>, build: Vec<String>) -> Self {
+    // Private on purpose: it does not check its arguments, so only `parse`,
+    // which has already validated them, may call it.
+    fn new(major: u64, minor: u64, patch: u64, prerelease: Vec<PreReleaseIdentifier>, build: Vec<String>) -> Self {
         Self {major, minor, patch, prerelease, build}
     }
+
+    /// Parses a semantic version from text, such as `"1.5.0-beta.1+build.7"`.
+    ///
+    /// The text is `MAJOR.MINOR.PATCH`, then an optional `-` and a dot-separated
+    /// pre-release, then an optional `+` and dot-separated build metadata.
+    /// Numbers must not have leading zeros. Identifiers may only contain
+    /// `0-9`, `A-Z`, `a-z` and `-`.
+    ///
+    /// # Errors
+    ///
+    /// - [`VersionError::Empty`] if the text is empty, a core part is empty
+    ///   (`"1..0"`), or the pre-release or build is empty or has an empty
+    ///   identifier (`"1.0.0-"`, `"1.0.0+a..b"`).
+    /// - [`VersionError::NotParsable`] if a core part is not made of digits
+    ///   (`"v1.0.0"`, `" 1.0.0"`), or there is no core at all (`"-1.0.0"`).
+    /// - [`VersionError::WrongPartCount`] unless the core has exactly three parts.
+    /// - [`VersionError::LeadingZero`] for a number such as `01` or a pre-release
+    ///   identifier such as `01`. A lone `0`, and text such as `0a`, are fine.
+    /// - [`VersionError::NumberOutOfRange`] if a number does not fit in a `u64`.
+    /// - [`VersionError::InvalidCharacter`] for any other character in a
+    ///   pre-release or build identifier.
+    ///
+    /// Problems are reported left to right: the core, then the pre-release, then
+    /// the build metadata.
     pub fn parse(text: &str) -> Result<Self, VersionError> {
+
+        if text.is_empty() {
+            return Err(VersionError::Empty);
+        }
+
+        // Split at the first `+` (build), then at the first `-` of what is left
+        // (pre-release). `None` means "not in the text"; `Some("")` means the
+        // marker was there with nothing after it, which is an error later.
+        let (front, build) = match text.split_once("+") {
+            Some((front, build)) => (front, Some(build)),
+            None => (text, None)
+        };
+
+        let (front, prerelease) = match front.split_once("-") {
+            Some((front, prerelease)) => (front, Some(prerelease)),
+            None => (front, None)
+        };
+
+        // Nothing before the first `-` or `+`, as in "-1.0.0" or "+1.0.0".
+        if front.is_empty() {
+            return Err(VersionError::NotParsable);
+        }
+
+        let core: CoreSemanticVersion = Self::parse_core(front)?;
+        let prerelease: Vec<PreReleaseIdentifier> = match prerelease {
+            Some(prerelease) => Self::parse_prerelease(prerelease)?,
+            None => Vec::new(),
+        };
+        let build: Vec<String> = match build {
+            Some(build) => Self::parse_build(build)?,
+            None => Vec::new(),
+        };
+
+        Ok(SemanticVersion::new(core.major, core.minor, core.patch, prerelease, build))
+    }
+
+    fn parse_core(text: &str) -> Result<CoreSemanticVersion, VersionError> {
         let parts: Vec<&str> = text.split('.').collect();
-        let prerelease: Vec<PreReleaseIdentifier> = vec![PreReleaseIdentifier::Number(0), PreReleaseIdentifier::Text(String::from(""))];
-        let build: Vec<String> = vec![String::from("")];
-        Ok(SemanticVersion::new(0, 0, 0, prerelease, build))
+        if parts.len() != 3 {
+            return Err(VersionError::WrongPartCount);
+        }
+
+        let major: u64 = BuildNumber::parse(parts[0])?.0;
+        let minor: u64 = BuildNumber::parse(parts[1])?.0;
+        let patch: u64 = BuildNumber::parse(parts[2])?.0;
+
+        for part in &parts {
+            if part.len() > 1 && part.starts_with("0") {
+                return Err(VersionError::LeadingZero);
+            }
+        }
+
+        Ok(CoreSemanticVersion {major, minor, patch})
+    }
+
+    fn parse_prerelease(text: &str) -> Result<Vec<PreReleaseIdentifier>, VersionError> {
+        if text.is_empty() {
+            return Err(VersionError::Empty);
+        }
+
+        let mut prerelease: Vec<PreReleaseIdentifier> = Vec::new();
+        for part in text.split('.') {
+            if part.is_empty() {
+                return Err(VersionError::Empty);
+            }
+
+            if !part.is_ascii() {
+                return Err(VersionError::InvalidCharacter);
+            }
+
+            // Count the digits, so that "all digits" can be told from text below.
+            let mut digit_count = 0;
+            for character in part.chars() {
+                if !(character.is_alphanumeric() || character == '-') {
+                    return Err(VersionError::InvalidCharacter);
+                }
+                else if character.is_numeric() {
+                    digit_count += 1;
+                }
+            }
+
+            if digit_count == part.len() {
+
+                if part.len() > 1 && part.starts_with("0") {
+                    return Err(VersionError::LeadingZero);
+                }
+                match part.parse::<u64>() {
+                    Ok(number) => prerelease.push(PreReleaseIdentifier::Number(number)),
+                    Err(error) => match error.kind() {
+                        IntErrorKind::Empty => return Err(VersionError::Empty),
+                        IntErrorKind::PosOverflow => return Err(VersionError::NumberOutOfRange),
+                        _ => return Err(VersionError::InvalidCharacter),
+                    }
+                }
+            }
+            else {
+                prerelease.push(PreReleaseIdentifier::Text(String::from(part)))
+            }
+        }
+        Ok(prerelease)
+    }
+
+    fn parse_build(text: &str) -> Result<Vec<String>, VersionError> {
+        if text.is_empty() {
+            return Err(VersionError::Empty);
+        }
+
+        let mut build: Vec<String> = Vec::new();
+        for part in text.split('.') {
+            if part.is_empty() {
+                return Err(VersionError::Empty);
+            }
+            if !part.is_ascii() {
+                return Err(VersionError::InvalidCharacter);
+            }
+            for character in part.chars() {
+                if !(character.is_alphanumeric() || character == '-') {
+                    return Err(VersionError::InvalidCharacter);
+                }
+            }
+            build.push(String::from(part));
+        }
+        Ok(build)
     }
 }
 impl PartialEq for SemanticVersion {

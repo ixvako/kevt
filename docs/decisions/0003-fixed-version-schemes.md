@@ -33,7 +33,7 @@ A new scheme is proposed by opening a GitHub issue (see [`CONTRIBUTING.md`](../.
 Not scheduled, so that basic support ships first:
 
 - Fuller CalVer support, with a choice of layouts besides `YYYY.MM.MICRO`.
-- Fuller SemVer support.
+- Fuller SemVer support, such as case-insensitive comparison of pre-release text (the SemVer specification compares it case-sensitively), using build metadata, and printing a version back as text.
 
 A choice of layout configures a built-in scheme. It does not let a distribution supply its own ordering.
 

@@ -19,7 +19,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 |---|---|---|---|
 | Cargo, workspaces, crates versus modules | M0 | guided | 2026-12-19: wrote the workspace manifest from a template and added `kevt-core` |
 | Ownership, moves and borrowing | M1 | guided | 2026-12-20: hit a use-after-move (E0382) with `max`; derived `Copy` after explanation |
-| Structs, enums and pattern matching | M1 | guided | 2026-12-22: wrote a named-field struct and an error enum with five variants; nested `match` and `matches!` in tests; no data-carrying variants yet |
+| Structs, enums and pattern matching | M1 | guided | 2026-12-25: wrote `PreReleaseIdentifier` with data-carrying variants (`Number(u64)`, `Text(String)`) and used `Option` for "marker present or not" after a correction; earlier: error enum, nested `match`, `matches!` |
 | Newtypes and making invalid states unrepresentable | M1 | guided | 2026-12-19: wrote `BuildNumber(u64)` with a private field, with guidance |
 | Traits and generics (static dispatch) | M1 | guided | 2026-12-22: derived six traits and explained why ordering follows field order; used `parse::<u64>` and `u16::try_from`; has not written a trait or generic function |
 | Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
@@ -27,7 +27,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 | serde and data modelling | M1 | not started | |
 | Lifetimes in function signatures and structs | M1 | not started | |
 | Testing: unit, property and matrix tests | M1 | guided | 2026-12-22: 25 unit tests, written from a table of accepted and rejected inputs, which caught the `parts[0]` bug; no property tests yet |
-| Visibility and public API design, semver | M1 | guided | 2026-12-19: private field and `pub use` re-export; triggered and fixed the private-field error |
+| Visibility and public API design, semver | M1 | guided | 2026-12-25: decided unprompted that `SemanticVersion::new` should be private so `parse` is the only entry point, and made it so; earlier: private field and `pub use` re-export |
 | Iterators and closures | M1 | introduced | 2026-12-22: used `split('.').collect()` from an example; closures not met |
 | Async with tokio, `Send` and `Sync` | M2 | not started | |
 | Shared state: `Arc`, `Mutex`, channels | M2 | not started | |
@@ -61,6 +61,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-25 (SemVer, basic support)
+- Designed the SemVer scope with the agent (strict spec parsing, case-sensitive ordering, build metadata validated but ignored when comparing) and approved a table of cases. Wrote `PreReleaseIdentifier`, `SemanticVersion`, `SemanticVersion::parse` with helpers for core, pre-release and build, two new `VersionError` variants and `PartialEq`/`Eq`/`PartialOrd` through `cmp`. `cmp` is not finished (it only compares `major`). The agent wrote 46 tests from the table, doc comments and the ADR note, and removed one unused variable.
+- Concepts: data-carrying enums, `split_once`, `Option` versus an empty-string sentinel, private constructors, implementing comparison traits by hand (`Ordering`).
+- Corrected: "absent" was modelled as `""`, so every plain `1.5.0` failed with `Empty` (fixed to `Option` after review). Leading-zero checks used `len() > 2` instead of "more than one digit", and the pre-release check also ran on text identifiers (`0a`); both still open at the time of writing. The core's leading-zero check runs before the digit check.
+- Unaided: argued that `new` should not be public because the vectors need checking, and made it private; fixed the build-metadata character check and the `Option` split after one review each; asked whether the same applies to `CalendarVersion` (it does not, because that `new` already validates and returns `Result`).
 
 ### 2026-12-22
 - Wrote `WindowsVersionNumber` (named-field struct, four `u16` parts, derived ordering) and tests for ordering, including a major-beats-other-parts test.
