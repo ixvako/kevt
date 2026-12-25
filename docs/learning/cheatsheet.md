@@ -7,7 +7,7 @@ Short reminders, each pointing at where you wrote it in `crates/kevt-core/src/ve
 | Idea | Where | Reminder |
 |---|---|---|
 | Newtype (tuple struct) | `BuildNumber(u64)` | One private field makes a distinct type. [`NewType`, but enforced] |
-| Named-field struct | `WindowsVersionNumber` | Fields are private by default; `new` is the public way in. [`@dataclass`] |
+| Named-field struct | `WindowsVersion` | Fields are private by default; `new` is the public way in. [`@dataclass`] |
 | `impl` block | `impl BuildNumber` | Methods live apart from the data. `new` is only a naming convention, not a constructor. |
 | `Self` | `Self(number)`, `Self { major, .. }` | The type named in `impl`. |
 | Enum | `VersionError` | Exactly one variant at a time; `match` must cover all. [exception classes, but closed] |
@@ -18,7 +18,7 @@ Short reminders, each pointing at where you wrote it in `crates/kevt-core/src/ve
 | Idea | Reminder |
 |---|---|
 | Move | `let b = a;` or passing by value hands the value over; `a` is unusable after. |
-| `Copy` | Small plain data is duplicated instead of moved (`BuildNumber`, `WindowsVersionNumber`). Not possible for `String` or `Vec`. |
+| `Copy` | Small plain data is duplicated instead of moved (`BuildNumber`, `WindowsVersion`). Not possible for `String` or `Vec`. |
 | Borrow `&` | Read-only loan: `fn parse(text: &str)`. The caller keeps ownership. |
 | `&mut` | A loan that allows changes. Many readers **or** one writer. |
 | Clone | Asks for a real second copy. Don't add it only to silence a compiler error. |

@@ -1,6 +1,6 @@
 # SemVer support in `kevt-core`
 
-What `SemanticVersion` accepts, rejects and how it orders versions. This is the table the `semver_*` unit tests in `crates/kevt-core/src/version.rs` encode, and the starting point for extending SemVer support later. The scheme itself was decided in [ADR 0003](decisions/0003-fixed-version-schemes.md); the contract other implementations follow is in [`spec/feed.md`](spec/feed.md).
+What `SemanticVersion` accepts, rejects and how it orders versions. This is the table the `semver_*` unit tests in `crates/kevt-core/src/version/semver/tests.rs` encode, and the starting point for extending SemVer support later. The scheme itself was decided in [ADR 0003](decisions/0003-fixed-version-schemes.md); the contract other implementations follow is in [`spec/feed.md`](spec/feed.md).
 
 kevt follows the [SemVer 2.0.0 specification](https://semver.org) strictly, with these decisions:
 
@@ -15,8 +15,8 @@ kevt follows the [SemVer 2.0.0 specification](https://semver.org) strictly, with
 
 ## Types
 
-- `SemanticVersion { major, minor, patch: u64, prerelease: Vec<PreReleaseIdentifier>, build: Vec<String> }`
-- `PreReleaseIdentifier` is `Number(u64)` or `Text(String)`. `Number` is declared **first**, so derived ordering puts numbers before text. Do not reorder.
+- `SemanticVersion { major, minor, patch: u64, prerelease: Vec<PreReleaseIdentifier>, build_metadata: Vec<String> }`
+- `PreReleaseIdentifier` is `Numeric(u64)` or `AlphaNumeric(String)`, the specification's terms. `Numeric` is declared **first**, so derived ordering puts numeric identifiers before alphanumeric ones. Do not reorder.
 - `parse` is the only way to build a value, so every value has been validated.
 - `PartialEq`, `Eq`, `PartialOrd` and `Ord` are written by hand, with `eq` and `partial_cmp` going through `cmp`, so build metadata is excluded from `==` as well.
 
@@ -66,10 +66,10 @@ Split on `.` into identifiers. Checked in this order, per identifier, left to ri
 | Any character is not `0-9`, `A-Z`, `a-z` or `-` (ASCII only) | `1.0.0-é`, `1.0.0-a_b`, `1.0.0-a b` | `InvalidCharacter` |
 | All digits, more than one digit, starts with `0` | `1.0.0-01`, `1.0.0-00` | `LeadingZero` |
 | All digits but too big for a `u64` | `1.0.0-99999999999999999999` | `NumberOutOfRange` |
-| All digits, fits | `1.0.0-0`, `1.0.0-2` | `Number(n)` |
-| Anything else, including digits mixed with letters or hyphens | `0a`, `alpha-1`, `alpha` | `Text(s)` |
+| All digits, fits | `1.0.0-0`, `1.0.0-2` | `Numeric(n)` |
+| Anything else, including digits mixed with letters or hyphens | `0a`, `alpha-1`, `alpha` | `AlphaNumeric(s)` |
 
-`alpha-1` is **one** `Text` identifier, because only `.` separates identifiers. "All digits" is decided before the number is parsed, so `99999999999999999999a` is valid text, not an overflow.
+`alpha-1` is **one** `AlphaNumeric` identifier, because only `.` separates identifiers. "All digits" is decided before the number is parsed, so `99999999999999999999a` is valid text, not an overflow.
 
 ### Build metadata (text after the first `+`)
 
@@ -90,10 +90,10 @@ The second `+` in `1.0.0+a+b` lands in the build text, because the text is split
 |---|---|
 | `1.5.0` | 1, 5, 0, no pre-release |
 | `0.0.0` | valid: a lone `0` is not a leading zero |
-| `1.0.0-alpha.1` | pre-release `[Text(alpha), Number(1)]` |
-| `1.0.0-0` | pre-release `[Number(0)]` |
-| `1.0.0-0a` | `[Text(0a)]`: not all digits, so no leading-zero rule |
-| `1.0.0-alpha-1` | `[Text(alpha-1)]` |
+| `1.0.0-alpha.1` | pre-release `[AlphaNumeric(alpha), Numeric(1)]` |
+| `1.0.0-0` | pre-release `[Numeric(0)]` |
+| `1.0.0-0a` | `[AlphaNumeric(0a)]`: not all digits, so no leading-zero rule |
+| `1.0.0-alpha-1` | `[AlphaNumeric(alpha-1)]` |
 | `1.0.0+build.5` | valid, build kept |
 | `1.0.0+001` | valid: leading zeros are allowed in build metadata |
 | `1.0.0-rc.1+sha.abc` | valid, both parts |
@@ -125,11 +125,11 @@ Compare in this order and stop at the first difference:
 | 1 | `major`, then `minor`, then `patch`, as numbers | `1.9.0 < 1.10.0` |
 | 2 | No pre-release is **newer** than any pre-release | `1.0.0-alpha < 1.0.0` |
 | 3 | Both have pre-releases: compare identifiers left to right | |
-| 3a | `Number` against `Number`: by value | `beta.2 < beta.11` |
-| 3b | `Text` against `Text`: byte by byte, ASCII, **case-sensitive** | `Alpha < alpha` |
-| 3c | `Number` against `Text`: the number is smaller | `1 < alpha` |
+| 3a | `Numeric` against `Numeric`: by value | `beta.2 < beta.11` |
+| 3b | `AlphaNumeric` against `AlphaNumeric`: byte by byte, ASCII, **case-sensitive** | `Alpha < alpha` |
+| 3c | `Numeric` against `AlphaNumeric`: the numeric one is smaller | `1 < alpha` |
 | 3d | All shared identifiers equal: the shorter list is older | `alpha < alpha.1` |
-| 4 | **`build` is never looked at** | `1.0.0+1 == 1.0.0+2` |
+| 4 | **`build_metadata` is never looked at** | `1.0.0+1 == 1.0.0+2` |
 
 ### Ordering examples
 
@@ -166,7 +166,7 @@ Approved by the developer and covered by tests:
 | `0x.0.0` | `NotParsable` | `semver_parse_reports_bad_character_before_leading_zero_in_the_same_part` |
 | `1.0.0-01+a..b` | `LeadingZero` | `semver_parse_reports_prerelease_problem_before_build_problem` |
 | `1.0.0-a+` | `Empty` | `semver_parse_rejects_empty_build_after_valid_prerelease` |
-| `1.0.0-99999999999999999999a` | valid, `Text`, sorts after any number | `semver_parse_treats_digits_followed_by_letter_as_text_even_if_too_large` |
+| `1.0.0-99999999999999999999a` | valid, `AlphaNumeric`, sorts after any number | `semver_parse_treats_digits_followed_by_letter_as_text_even_if_too_large` |
 | `1.0.0-alpha.1` against `1.0.0-alpha.beta` | older | `semver_orders_number_before_text_in_the_middle_of_a_list` |
 
 Precedence chains (every pair is checked, not only neighbours):
@@ -177,8 +177,8 @@ Precedence chains (every pair is checked, not only neighbours):
 
 ## Where to start when extending
 
-- **Case-insensitive pre-release text:** `parse_prerelease` (lowercase the `Text`) or a manual `Ord` on `PreReleaseIdentifier`. Update ADR 0003 and `spec/feed.md`.
-- **Build metadata in ordering:** `cmp` and `eq`. `build` is already stored.
+- **Case-insensitive pre-release text:** `parse_prerelease` (lowercase the `AlphaNumeric`) or a manual `Ord` on `PreReleaseIdentifier`. Update ADR 0003 and `spec/feed.md`.
+- **Build metadata in ordering:** `cmp` and `eq`. `build_metadata` is already stored.
 - **`Display`:** everything needed is stored.
 - **Lenient input:** decide in an ADR first, then `parse`.
 - **Ranges:** a new type, not a mode of `SemanticVersion`.
