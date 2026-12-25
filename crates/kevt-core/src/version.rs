@@ -12,7 +12,10 @@
 //! | Calendar, `YYYY.MM.MICRO` | [`CalendarVersion`] | `2026.12.1` |
 //! | Semantic versioning | [`SemanticVersion`] | `1.5.0-beta.1+build.7` |
 //!
-//! Every type follows the same pattern:
+//! [`Version`] holds a version of any one of these, and [`VersionScheme`] says
+//! which. Code that only learns an app's scheme at run time uses these two.
+//!
+//! Every scheme's type follows the same pattern:
 //!
 //! - The only way to get a value from text is `parse`, which is strict: text that
 //!   does not follow the scheme is an error, never guessed at. Where a value can
@@ -32,13 +35,16 @@
 //! | `shared.rs` | the number parsing every scheme reuses |
 //! | `build_number.rs`, `windows.rs`, `calendar.rs` | the simple schemes |
 //! | `semver.rs` | SemVer, the largest: see `docs/semver-support.md` |
+//! | `scheme.rs` | [`Version`] and [`VersionScheme`] |
 //!
 //! To add a scheme, it needs a new ADR first (the set is closed on purpose), then
-//! a new file here with the same pattern, and a re-export below.
+//! a new file here with the same pattern, a variant in both enums of
+//! `scheme.rs`, and a re-export below.
 
 mod build_number;
 mod calendar;
 mod error;
+mod scheme;
 mod semver;
 mod shared;
 mod windows;
@@ -46,5 +52,6 @@ mod windows;
 pub use build_number::BuildNumber;
 pub use calendar::CalendarVersion;
 pub use error::VersionError;
+pub use scheme::{Version, VersionScheme};
 pub use semver::SemanticVersion;
 pub use windows::WindowsVersion;

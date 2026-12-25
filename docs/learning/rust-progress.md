@@ -19,7 +19,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 |---|---|---|---|
 | Cargo, workspaces, crates versus modules | M0 | guided | 2026-12-19: wrote the workspace manifest from a template and added `kevt-core` |
 | Ownership, moves and borrowing | M1 | guided | 2026-12-20: hit a use-after-move (E0382) with `max`; derived `Copy` after explanation |
-| Structs, enums and pattern matching | M1 | guided | 2026-12-25: wrote `PreReleaseIdentifier` with data-carrying variants (`Number(u64)`, `Text(String)`) and used `Option` for "marker present or not" after a correction; earlier: error enum, nested `match`, `matches!` |
+| Structs, enums and pattern matching | M1 | guided | 2026-12-26: wrote `Version` with data-carrying variants and exhaustive `match`es without prompting on the arms; 2026-12-25: wrote `PreReleaseIdentifier` with data-carrying variants (`Number(u64)`, `Text(String)`) and used `Option` for "marker present or not" after a correction; earlier: error enum, nested `match`, `matches!` |
 | Newtypes and making invalid states unrepresentable | M1 | guided | 2026-12-19: wrote `BuildNumber(u64)` with a private field, with guidance |
 | Traits and generics (static dispatch) | M1 | guided | 2026-12-25: wrote `PartialEq`, `Eq`, `PartialOrd` and `Ord` by hand for `SemanticVersion`, with `eq` and `partial_cmp` through `cmp`, from an example; earlier: derived six traits, `parse::<u64>`, `u16::try_from`; has not yet written a trait of their own or a generic function |
 | Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
@@ -61,6 +61,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-26 (`Version` and `VersionScheme`)
+- Designed with the agent: comparison of different schemes is a `Result`-returning method (`try_cmp`, not yet written), with neither `Ord` nor `PartialOrd`; `Version` is `Clone`, not `Copy`. Wrote `VersionScheme`, `Version` (data-carrying variants, `#[non_exhaustive]`), `Version::parse` and `scheme()`, and made empty text `Empty` in the CalVer and Windows parsers. The agent wrote the docs, two empty-text tests and the `scheme` tests (136 tests pass).
+- Concepts: enums holding data, exhaustive `match`, `Result::map` with a variant as a function, passing `Copy` types by value, visibility of types in a public enum.
+- Corrected: four nested `match`es that only rewrapped `Ok` and `Err` (now `map`); borrowed a `Copy` enum (`&VersionScheme`). Both fixed after one review.
+- Unaided: wrote both enums and `parse` with an exhaustive `match` and no `_` arm from an abstract example; asked whether `Version` should be the only public entry point.
 
 ### 2026-12-25 (SemVer, basic support)
 - Designed the SemVer scope with the agent (strict spec parsing, case-sensitive ordering, build metadata validated but ignored when comparing) and approved a table of cases. Wrote `PreReleaseIdentifier`, `SemanticVersion`, `SemanticVersion::parse` with helpers for core, pre-release and build, two new `VersionError` variants and `PartialEq`/`Eq`/`PartialOrd` through `cmp`. The agent wrote 46 tests from the table, doc comments and the ADR note, and removed one unused variable.

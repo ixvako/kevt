@@ -8,6 +8,8 @@
 //! - Version schemes: [`BuildNumber`], [`WindowsVersion`], [`CalendarVersion`]
 //!   and [`SemanticVersion`], with [`VersionError`] for text that does not parse.
 //!   The module documentation of `version` explains the shared pattern.
+//! - [`Version`] and [`VersionScheme`]: a version of any scheme, parsed with the
+//!   scheme the app registered.
 
 #![warn(missing_docs)]
 
@@ -15,5 +17,7 @@ mod version;
 pub use version::BuildNumber;
 pub use version::CalendarVersion;
 pub use version::SemanticVersion;
+pub use version::Version;
 pub use version::VersionError;
+pub use version::VersionScheme;
 pub use version::WindowsVersion;
