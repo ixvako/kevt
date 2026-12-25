@@ -26,6 +26,8 @@ kevt starts with basic support for four version schemes:
 - Numeric parts compare as numbers, and a pre-release comes before its final release.
 - SemVer build metadata (`+...`) is ignored when ordering: `1.5.0+1` and `1.5.0+2` are the same version.
 
+The full SemVer rules, with every accepted and rejected case, are in [`../semver-support.md`](../semver-support.md).
+
 A new scheme is proposed by opening a GitHub issue (see [`CONTRIBUTING.md`](../../CONTRIBUTING.md)). Accepting one requires a new ADR.
 
 ## Later additions

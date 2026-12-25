@@ -52,6 +52,7 @@ kevt installs, upgrades, downgrades and rolls back software on Windows, macOS an
 | [`docs/vision.md`](docs/vision.md) | Why kevt exists, prior art, positioning, non-goals |
 | [`docs/architecture.md`](docs/architecture.md) | Crate layout, dependency rules, extension points, the distribution model |
 | [`docs/safety-model.md`](docs/safety-model.md) | The safety invariants every change is checked against |
+| [`docs/semver-support.md`](docs/semver-support.md) | What `SemanticVersion` accepts, rejects and how it orders versions |
 | [`docs/distributions.md`](docs/distributions.md) | How to build a branded distribution on kevt |
 | [`docs/roadmap.md`](docs/roadmap.md) | Milestones, release order and the Rust concepts each one teaches |
 | [`docs/spec/`](docs/spec/README.md) | Language-neutral contracts: app registration, feed format, installer, health and probation, IPC, events |
