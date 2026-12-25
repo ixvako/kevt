@@ -20,7 +20,6 @@ Core code includes, among other things:
 - The engine: scheduler, executor, probation, rollback, self-update, state persistence
 - Platform code in `kevt-os`: service management, atomic file operations, process and service watching, IPC transports, singleton lock
 - Built-in sources, the IPC protocol and its handlers, CLI command logic, UI logic
-- **Assertions in safety-invariant tests** (policy matrix, journal replay, signature and counter rejection). These tests encode the safety model; the developer writes them.
 
 The developer writes this code themselves; that is the point of the project.
 
@@ -58,21 +57,22 @@ Rules for these edits:
 Still **forbidden** without the developer making the change:
 
 - Changing logic, control flow that affects results, types, error handling, public API shape (including renaming a `pub` item that other crates use) or dependencies
-- Writing or editing **safety-invariant tests** (policy matrix, journal replay, signature and counter rejection, anything encoding [`docs/safety-model.md`](docs/safety-model.md)), or any test the developer wrote, other than renaming
+- Editing any test the developer wrote, other than renaming (tests the agent writes are covered by the section below)
 - Weakening, deleting or rewriting an assertion so that a failing test passes
 - Implementing new functionality
 
 If the agent believes the logic could be better, it explains **what** is wrong, **why** (Rust terms and a Python comparison) and **how** it could be done, and the developer makes the change.
 
-### Agents write the routine unit tests
+### Agents write the tests
 
-The developer has delegated the repetitive part of testing to agents, because it is where a single person misses cases. Agents **may write unit tests, including assertions**, for pure logic such as parsing, ordering and validation, under these rules:
+The developer has delegated writing tests to agents, so that the developer's learning time goes into the core logic and not into repetitive test code. Agents **may write tests, including assertions**: unit tests, matrix tests, property tests and safety-invariant tests (policy matrix, journal replay, signature and counter rejection, anything encoding [`docs/safety-model.md`](docs/safety-model.md)). The following rules apply to all of them:
 
-- **The behaviour comes from the developer.** Before writing tests, agree the rules in a table of inputs and expected results (as the developer did for build numbers and Windows versions). Tests encode that table. The agent does not invent behaviour.
+- **The behaviour comes from the developer.** Before writing tests, agree the rules in a table of inputs and expected results (as the developer did for build numbers and Windows versions), or point to the invariant in `docs/safety-model.md`. Tests encode that table or invariant. The agent does not invent behaviour.
 - **Go looking for gaps.** After the agreed cases, the agent proposes extra edge cases it thinks could break the code (boundaries, empty or odd input, ordering ties, order of checks) and asks the developer to approve any that add or change behaviour.
-- **Never bend a test to fit the code.** If a test fails, the agent reports which rule the code breaks and explains why, and the developer fixes the code. A test changes only when the developer changes the rule.
-- **Explain and organise.** Name each test after the rule it checks (`parse_rejects_plus_sign`), and group tests by behaviour. In the reply, summarise what the tests cover and what they do not. Nothing is committed until the developer has read the tests.
-- **Still the developer's:** safety-invariant tests and property or matrix tests for the safety model. The developer also writes tests aimed at breaking the logic. The agent may suggest cases but does not write these.
+- **Never bend a test to fit the code.** If a test fails, the agent reports which rule the code breaks and explains why, and the developer fixes the code. A test changes only when the developer changes the rule. Never weaken, delete or rewrite an assertion so that a failing test passes.
+- **Explain it well.** The developer must be able to understand and defend every test, because the tests are part of the safety case. In the reply, for each group of tests explain: what rule it checks and why that rule matters, how the test works (any Rust construct the developer has not met yet, with its Python comparison), what it would catch, and what it does **not** cover. For property, matrix and exhaustive tests, also explain the idea behind the technique and why it was chosen. Comments in the test code give the reason for non-obvious setup, not only the name.
+- **Organise.** Name each test after the rule it checks (`parse_rejects_plus_sign`), group tests by behaviour, and keep helpers small. Prefer a dependency-free test to a new dependency; a new dev-dependency needs the developer's approval and a justification (see section 4).
+- **Nothing is committed until the developer has read the tests.**
 
 This section was added at the developer's explicit request. Only the developer may change it further.
 
