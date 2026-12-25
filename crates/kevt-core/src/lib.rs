@@ -5,6 +5,6 @@
 mod version;
 pub use version::BuildNumber;
 pub use version::CalendarVersion;
+pub use version::SemanticVersion;
 pub use version::VersionError;
 pub use version::WindowsVersionNumber;
-pub use version::SemanticVersion;
