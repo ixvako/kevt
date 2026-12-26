@@ -21,7 +21,8 @@
 //!   does not follow the scheme is an error, never guessed at. Where a value can
 //!   also be built from parts (`new`), it checks them too, so every value that
 //!   exists is valid.
-//! - Ordering is `Ord`, so a version can be sorted, compared with `<`, and
+//! - Ordering is `Ord` (on each scheme's type, not on [`Version`], which has
+//!   [`Version::try_cmp`] instead), so a version can be sorted, compared with `<`, and
 //!   used as a key in a `BTreeMap`.
 //! - Failure is a [`VersionError`], which says what was wrong and never panics.
 //!
@@ -35,7 +36,7 @@
 //! | `shared.rs` | the number parsing every scheme reuses |
 //! | `build_number.rs`, `windows.rs`, `calendar.rs` | the simple schemes |
 //! | `semver.rs` | SemVer, the largest: see `docs/semver-support.md` |
-//! | `scheme.rs` | [`Version`] and [`VersionScheme`] |
+//! | `scheme.rs` | [`Version`], [`VersionScheme`] and [`SchemeMismatch`] |
 //!
 //! To add a scheme, it needs a new ADR first (the set is closed on purpose), then
 //! a new file here with the same pattern, a variant in both enums of
@@ -52,6 +53,6 @@ mod windows;
 pub use build_number::BuildNumber;
 pub use calendar::CalendarVersion;
 pub use error::VersionError;
-pub use scheme::{Version, VersionScheme};
+pub use scheme::{SchemeMismatch, Version, VersionScheme};
 pub use semver::SemanticVersion;
 pub use windows::WindowsVersion;

@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-26 (`try_cmp` and `SchemeMismatch`)
+- Wrote `Version::try_cmp` and the `SchemeMismatch` error struct from the agreed comparison table. The agent wrote the docs, removed one needless borrow and added two tests, including all 16 scheme pairs (138 tests pass).
+- Concepts: `match` on a tuple, or-patterns, exhaustiveness without a `_` arm, visibility of a type and of its fields.
+- Corrected: a `_` arm that would have hidden a new scheme; `SchemeMismatch` and its fields were private although `try_cmp` is public; `Copy` was missing. All fixed after review.
+- Unaided: wrote a correct `try_cmp` before the concept was explained, and suspected the mismatch arm could be better.
+
 ### 2026-12-26 (`Version` and `VersionScheme`)
 - Designed with the agent: comparison of different schemes is a `Result`-returning method (`try_cmp`, not yet written), with neither `Ord` nor `PartialOrd`; `Version` is `Clone`, not `Copy`. Wrote `VersionScheme`, `Version` (data-carrying variants, `#[non_exhaustive]`), `Version::parse` and `scheme()`, and made empty text `Empty` in the CalVer and Windows parsers. The agent wrote the docs, two empty-text tests and the `scheme` tests (136 tests pass).
 - Concepts: enums holding data, exhaustive `match`, `Result::map` with a variant as a function, passing `Copy` types by value, visibility of types in a public enum.

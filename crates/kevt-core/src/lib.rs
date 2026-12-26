@@ -9,13 +9,15 @@
 //!   and [`SemanticVersion`], with [`VersionError`] for text that does not parse.
 //!   The module documentation of `version` explains the shared pattern.
 //! - [`Version`] and [`VersionScheme`]: a version of any scheme, parsed with the
-//!   scheme the app registered.
+//!   scheme the app registered. [`Version::try_cmp`] compares two of them, and
+//!   returns [`SchemeMismatch`] if their schemes differ.
 
 #![warn(missing_docs)]
 
 mod version;
 pub use version::BuildNumber;
 pub use version::CalendarVersion;
+pub use version::SchemeMismatch;
 pub use version::SemanticVersion;
 pub use version::Version;
 pub use version::VersionError;

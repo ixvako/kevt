@@ -77,3 +77,58 @@ fn version_of_the_same_text_under_different_schemes_is_not_equal() {
     let calver = Version::parse(VersionScheme::CalVer, "2026.12.1").expect("valid CalVer");
     assert_ne!(semver, calver);
 }
+
+// try_cmp
+fn parsed(scheme: VersionScheme, text: &str) -> Version {
+    Version::parse(scheme, text).expect("valid text for its scheme")
+}
+
+#[test]
+fn version_try_cmp_orders_within_one_scheme_in_both_directions() {
+    use VersionScheme::{Build, CalVer, SemVer, Windows};
+    use std::cmp::Ordering::{Equal, Less};
+
+    let table = [
+        (Build, "9", "10", Less),
+        (Windows, "1.9.0.0", "1.10.0.0", Less),
+        (CalVer, "2026.12.1", "2027.01.0", Less),
+        (SemVer, "1.0.0-alpha", "1.0.0", Less),
+        (SemVer, "1.0.0+1", "1.0.0+2", Equal),
+    ];
+
+    for (scheme, left, right, expected) in table {
+        let (older, newer) = (parsed(scheme, left), parsed(scheme, right));
+        assert_eq!(older.try_cmp(&newer), Ok(expected), "{left} with {right}");
+        // Swapping the sides must reverse the answer.
+        assert_eq!(
+            newer.try_cmp(&older),
+            Ok(expected.reverse()),
+            "{right} with {left}"
+        );
+    }
+}
+
+#[test]
+fn version_try_cmp_is_a_mismatch_exactly_when_the_schemes_differ() {
+    // One version per scheme, so the two loops cover all 16 pairs.
+    let versions = [
+        parsed(VersionScheme::SemVer, "2026.12.1"),
+        parsed(VersionScheme::CalVer, "2026.12.1"),
+        parsed(VersionScheme::Windows, "2026.12.1.0"),
+        parsed(VersionScheme::Build, "2026"),
+    ];
+
+    for left in &versions {
+        for right in &versions {
+            let expected = if left.scheme() == right.scheme() {
+                Ok(std::cmp::Ordering::Equal)
+            } else {
+                Err(SchemeMismatch {
+                    left: left.scheme(),
+                    right: right.scheme(),
+                })
+            };
+            assert_eq!(left.try_cmp(right), expected, "{left:?} with {right:?}");
+        }
+    }
+}

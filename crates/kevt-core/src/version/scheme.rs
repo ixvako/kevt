@@ -1,11 +1,13 @@
 //! One type for a version of any scheme: [`Version`], and [`VersionScheme`],
-//! which names the scheme without holding a version.
+//! which names the scheme without holding a version. [`SchemeMismatch`] is the
+//! error for comparing versions of two different schemes.
 
 use super::build_number::BuildNumber;
 use super::calendar::CalendarVersion;
 use super::error::VersionError;
 use super::semver::SemanticVersion;
 use super::windows::WindowsVersion;
+use std::cmp::Ordering;
 
 /// Which version scheme an app uses (ADR 0003).
 ///
@@ -31,6 +33,23 @@ pub enum VersionScheme {
     SemVer,
 }
 
+/// Two versions of different schemes were compared, so there is no answer.
+///
+/// Returned by [`Version::try_cmp`]. An app's versions all follow the scheme it
+/// registered, so a mismatch means that two apps' versions were mixed up, or
+/// that a version was parsed with the wrong scheme. It must never be read as
+/// "older", "equal" or "newer".
+///
+/// It records the scheme of each side, in the order they were compared.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[non_exhaustive]
+pub struct SchemeMismatch {
+    /// The scheme of the version `try_cmp` was called on.
+    pub left: VersionScheme,
+    /// The scheme of the version passed to `try_cmp`.
+    pub right: VersionScheme,
+}
+
 /// A version of an app's release, in one of the supported schemes.
 ///
 /// Each variant holds the type that parses and orders its scheme.
@@ -41,9 +60,10 @@ pub enum VersionScheme {
 /// is that of the scheme's type, so SemVer build metadata is ignored.
 ///
 /// `Version` deliberately implements neither `Ord` nor `PartialOrd`: versions of
-/// different schemes have no order. With `PartialOrd`, `<` and `>` would answer
-/// `false` for such a pair, which could let a downgrade check pass silently.
-/// Deriving it would be worse, ordering schemes by their position in this enum.
+/// different schemes have no order. Use [`Version::try_cmp`]. With `PartialOrd`,
+/// `<` and `>` would answer `false` for such a pair, which could let a downgrade
+/// check pass silently. Deriving it would be worse, ordering schemes by their
+/// position in this enum.
 ///
 /// # Limitation
 ///
@@ -93,6 +113,32 @@ impl Version {
             Self::Windows(_) => VersionScheme::Windows,
             Self::CalVer(_) => VersionScheme::CalVer,
             Self::SemVer(_) => VersionScheme::SemVer,
+        }
+    }
+
+    /// Compares two versions of the same scheme.
+    ///
+    /// The result reads from `self` to `other`: [`Ordering::Less`] means that
+    /// `self` is older than `other`. Each scheme's own ordering decides, so for
+    /// SemVer a pre-release is older than its release and build metadata is
+    /// ignored.
+    ///
+    /// # Errors
+    ///
+    /// [`SchemeMismatch`] if the two versions have different schemes.
+    pub fn try_cmp(&self, other: &Self) -> Result<Ordering, SchemeMismatch> {
+        match (self, other) {
+            (Self::Build(left), Self::Build(right)) => Ok(left.cmp(right)),
+            (Self::Windows(left), Self::Windows(right)) => Ok(left.cmp(right)),
+            (Self::CalVer(left), Self::CalVer(right)) => Ok(left.cmp(right)),
+            (Self::SemVer(left), Self::SemVer(right)) => Ok(left.cmp(right)),
+            (Self::Build(_), _)
+            | (Self::Windows(_), _)
+            | (Self::CalVer(_), _)
+            | (Self::SemVer(_), _) => Err(SchemeMismatch {
+                left: self.scheme(),
+                right: other.scheme(),
+            }),
         }
     }
 }
