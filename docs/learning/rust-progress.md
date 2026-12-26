@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-27 (`Display`)
+- Wrote `Display` for the four scheme types, `PreReleaseIdentifier`, `Version` and `VersionScheme` from an example and an agreed table, and removed the `#[expect(dead_code)]` on `build_metadata`. The agent wrote the docs and three tests (141 tests pass).
+- Concepts: implementing a standard trait, `write!` into a `Formatter`, `{:02}` padding, `enumerate`, `join`.
+- Corrected: the CalVer month was not padded; separators were placed after the wrong items (`alpha1.`). Both found by the agreed-table tests and fixed after review.
+- Unaided: implemented `Display` on every type, including the optional `VersionScheme`; used `join` for the build metadata.
+
 ### 2026-12-26 (`try_cmp` and `SchemeMismatch`)
 - Wrote `Version::try_cmp` and the `SchemeMismatch` error struct from the agreed comparison table. The agent wrote the docs, removed one needless borrow and added two tests, including all 16 scheme pairs (138 tests pass).
 - Concepts: `match` on a tuple, or-patterns, exhaustiveness without a `_` arm, visibility of a type and of its fields.

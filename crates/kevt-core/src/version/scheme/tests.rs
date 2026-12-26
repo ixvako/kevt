@@ -132,3 +132,59 @@ fn version_try_cmp_is_a_mismatch_exactly_when_the_schemes_differ() {
         }
     }
 }
+
+// Display
+/// The agreed table: (scheme, text parsed, text printed).
+const PRINTED: [(VersionScheme, &str, &str); 11] = [
+    (VersionScheme::Build, "007", "7"),
+    (VersionScheme::Windows, "01.5.0.2301", "1.5.0.2301"),
+    (VersionScheme::CalVer, "2026.07.1", "2026.07.1"),
+    (VersionScheme::CalVer, "2026.07.007", "2026.07.7"),
+    (VersionScheme::CalVer, "2026.12.1", "2026.12.1"),
+    (VersionScheme::SemVer, "1.5.0", "1.5.0"),
+    (VersionScheme::SemVer, "1.0.0-alpha.1", "1.0.0-alpha.1"),
+    (VersionScheme::SemVer, "1.0.0+001", "1.0.0+001"),
+    (
+        VersionScheme::SemVer,
+        "1.0.0-rc-1.2+sha.abc",
+        "1.0.0-rc-1.2+sha.abc",
+    ),
+    // Three identifiers: a separator goes between every neighbouring pair.
+    (VersionScheme::SemVer, "1.0.0-a.b.c", "1.0.0-a.b.c"),
+    (VersionScheme::SemVer, "1.0.0+a.b.c", "1.0.0+a.b.c"),
+];
+
+#[test]
+fn version_display_prints_the_agreed_text() {
+    // Exact text, because `==` ignores build metadata and would not notice if
+    // it were printed wrongly.
+    let wrong: Vec<String> = PRINTED
+        .into_iter()
+        .filter_map(|(scheme, input, expected)| {
+            let printed = parsed(scheme, input).to_string();
+            (printed != expected)
+                .then(|| format!("{scheme:?} {input}: expected {expected}, got {printed}"))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn version_display_output_parses_back_to_an_equal_version() {
+    for (scheme, input, _) in PRINTED {
+        let version = parsed(scheme, input);
+        let printed = version.to_string();
+        assert_eq!(
+            Version::parse(scheme, &printed),
+            Ok(version),
+            "{input} printed as {printed}"
+        );
+    }
+}
+
+#[test]
+fn version_scheme_display_uses_the_registration_names() {
+    // `SCHEMES` is in this order: SemVer, CalVer, Windows, Build.
+    let names = SCHEMES.map(|scheme| scheme.to_string());
+    assert_eq!(names, ["semver", "calver", "windows", "build"]);
+}

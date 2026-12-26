@@ -2,6 +2,7 @@
 
 use super::error::VersionError;
 use super::shared::{parse_version_u8, parse_version_u16};
+use std::fmt;
 
 /// A calendar version in the `YYYY.MM.MICRO` layout, such as `2026.12.1`.
 ///
@@ -85,5 +86,13 @@ impl CalendarVersion {
     }
 }
 
+/// Prints `YYYY.MM.MICRO`: the month always has two digits, and `MICRO` has no
+/// leading zeros. The text parses back to an equal version.
+impl fmt::Display for CalendarVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{:02}.{}", self.year, self.month, self.micro)?;
+        Ok(())
+    }
+}
 #[cfg(test)]
 mod tests;

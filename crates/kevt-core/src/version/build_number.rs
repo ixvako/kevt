@@ -2,6 +2,7 @@
 
 use super::error::VersionError;
 use super::shared::parse_version_u64;
+use std::fmt;
 
 /// A sequential build number, such as `2301`.
 ///
@@ -40,5 +41,12 @@ impl BuildNumber {
     }
 }
 
+/// Prints the number without leading zeros: `"007"` parses, and prints as `7`.
+impl fmt::Display for BuildNumber {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.0)?;
+        Ok(())
+    }
+}
 #[cfg(test)]
 mod tests;

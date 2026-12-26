@@ -2,6 +2,7 @@
 
 use super::error::VersionError;
 use super::shared::parse_version_u16;
+use std::fmt;
 
 /// A Windows four-part version, such as `1.5.0.2301`.
 ///
@@ -70,5 +71,17 @@ impl WindowsVersion {
     }
 }
 
+/// Prints all four parts, separated by `.`, without leading zeros. The text
+/// parses back to an equal version.
+impl fmt::Display for WindowsVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{}.{}.{}.{}",
+            self.major, self.minor, self.build, self.revision
+        )?;
+        Ok(())
+    }
+}
 #[cfg(test)]
 mod tests;

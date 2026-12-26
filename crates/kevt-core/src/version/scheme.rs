@@ -8,6 +8,7 @@ use super::error::VersionError;
 use super::semver::SemanticVersion;
 use super::windows::WindowsVersion;
 use std::cmp::Ordering;
+use std::fmt;
 
 /// Which version scheme an app uses (ADR 0003).
 ///
@@ -31,6 +32,19 @@ pub enum VersionScheme {
     /// Semantic versioning, such as `1.5.0-beta.1`. Written `semver` in a
     /// registration.
     SemVer,
+}
+
+/// Prints the name used for `version_scheme` in a registration
+/// (`docs/spec/app-registration.md`): `build`, `windows`, `calver` or `semver`.
+impl fmt::Display for VersionScheme {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Build => write!(f, "build"),
+            Self::Windows => write!(f, "windows"),
+            Self::CalVer => write!(f, "calver"),
+            Self::SemVer => write!(f, "semver"),
+        }
+    }
 }
 
 /// Two versions of different schemes were compared, so there is no answer.
@@ -143,5 +157,18 @@ impl Version {
     }
 }
 
+/// Prints the version as its own scheme's type does. The scheme's name is not
+/// part of the text, so reading it back needs the scheme again:
+/// `Version::parse(version.scheme(), &version.to_string())`.
+impl fmt::Display for Version {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Build(b) => write!(f, "{}", b),
+            Self::Windows(w) => write!(f, "{}", w),
+            Self::CalVer(c) => write!(f, "{}", c),
+            Self::SemVer(s) => write!(f, "{}", s),
+        }
+    }
+}
 #[cfg(test)]
 mod tests;

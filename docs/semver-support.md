@@ -11,7 +11,8 @@ kevt follows the [SemVer 2.0.0 specification](https://semver.org) strictly, with
 | Build metadata (`+...`) | Fully validated and stored, but ignored when comparing. It plays no part in deciding upgrade or downgrade |
 | Lenient input (`v1.2.3`, `1.2`) | Rejected |
 | Number size | `u64` for every number. Larger values are `NumberOutOfRange` |
-| Ranges (`^1.2`, `~1.2`), bump helpers, `serde`, `Display` | Not provided |
+| Printing (`Display`) | The parsed text exactly, including build metadata |
+| Ranges (`^1.2`, `~1.2`), bump helpers, `serde` | Not provided |
 
 ## Types
 
@@ -179,6 +180,5 @@ Precedence chains (every pair is checked, not only neighbours):
 
 - **Case-insensitive pre-release text:** `parse_prerelease` (lowercase the `AlphaNumeric`) or a manual `Ord` on `PreReleaseIdentifier`. Update ADR 0003 and `spec/feed.md`.
 - **Build metadata in ordering:** `cmp` and `eq`. `build_metadata` is already stored.
-- **`Display`:** everything needed is stored.
 - **Lenient input:** decide in an ADR first, then `parse`.
 - **Ranges:** a new type, not a mode of `SemanticVersion`.

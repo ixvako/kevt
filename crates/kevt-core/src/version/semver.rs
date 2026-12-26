@@ -11,6 +11,7 @@
 use super::error::VersionError;
 use super::shared::parse_version_u64;
 use std::cmp::Ordering;
+use std::fmt;
 use std::num::IntErrorKind;
 
 /// One dot-separated identifier of a SemVer pre-release, such as `beta` or `11`
@@ -28,6 +29,18 @@ enum PreReleaseIdentifier {
     Numeric(u64),
     /// Any other identifier, such as `alpha`, `0a` or `alpha-1`, compared as text.
     AlphaNumeric(String),
+}
+
+/// Prints the identifier as it was written. A numeric identifier has no leading
+/// zeros by construction, so nothing is lost.
+impl fmt::Display for PreReleaseIdentifier {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PreReleaseIdentifier::Numeric(n) => write!(f, "{}", n)?,
+            PreReleaseIdentifier::AlphaNumeric(s) => write!(f, "{}", s)?,
+        }
+        Ok(())
+    }
 }
 
 /// The version core of a SemVer text: the `major.minor.patch` part before any
@@ -57,7 +70,7 @@ struct VersionCore {
 ///   comparison is not supported yet.
 /// - Build metadata (the part after `+`) is validated and kept, but ignored when
 ///   comparing: `1.0.0+1` and `1.0.0+2` are the same version. It is not used to
-///   decide whether a release is an upgrade, and it can not be printed back yet.
+///   decide whether a release is an upgrade, but it is printed by `Display`.
 /// - Ranges such as `^1.2`, version bumping and `serde` support are not
 ///   provided.
 #[derive(Debug, Clone)]
@@ -69,15 +82,6 @@ pub struct SemanticVersion {
     prerelease: Vec<PreReleaseIdentifier>,
     /// The dot-separated build metadata identifiers (the part after `+`),
     /// validated by `parse` and kept as text. Empty means "no build metadata".
-    /// Nothing reads them yet: they are ignored when comparing, and there is no
-    /// `Display`. `expect` (not `allow`) is used so that the compiler reports this
-    /// attribute as unnecessary, and fails CI, as soon as something starts
-    /// reading the field (for example a future `Display`). Remove the attribute
-    /// then.
-    #[expect(
-        dead_code,
-        reason = "build metadata is kept for a future Display, but is not read yet"
-    )]
     build_metadata: Vec<String>,
 }
 
@@ -104,8 +108,8 @@ pub struct SemanticVersion {
 // - Build metadata taking part in ordering: `cmp` below, and `build_metadata`
 //   is already stored. Equality must change with it, because `eq` is defined
 //   through `cmp`.
-// - Printing a version back (`Display`): everything needed is stored. A
-//   `Numeric` has no leading zeros by construction, so it prints back exactly.
+// - Printing a version back: the `Display` impls. A `Numeric` has no leading
+//   zeros by construction, so it prints back exactly.
 // - Lenient input (`v1.2.3`, `1.2`): `parse`, before `parse_core`. Decide it in
 //   an ADR first, because two spellings of one version weaken downgrade checks.
 // - Ranges (`^1.2`) are a different concept: add a new type, not a mode here.
@@ -381,6 +385,36 @@ fn compare_prerelease(left: &[PreReleaseIdentifier], right: &[PreReleaseIdentifi
         (true, false) => Ordering::Greater,
         (false, true) => Ordering::Less,
         (false, false) => left.cmp(right),
+    }
+}
+
+/// Prints `MAJOR.MINOR.PATCH`, then `-` and the pre-release if there is one,
+/// then `+` and the build metadata if there is one. Identifiers are separated by
+/// `.`. A value parsed from text prints that same text.
+///
+/// Build metadata is printed although `==` ignores it, so two equal versions can
+/// print differently.
+impl fmt::Display for SemanticVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)?;
+
+        if !(self.prerelease.is_empty()) {
+            write!(f, "-")?;
+            for (i, each) in self.prerelease.iter().enumerate() {
+                let sep = if i < self.prerelease.len() - 1 {
+                    "."
+                } else {
+                    ""
+                };
+                write!(f, "{}{}", each, sep)?;
+            }
+        }
+
+        if !(self.build_metadata.is_empty()) {
+            write!(f, "+{}", self.build_metadata.join("."))?;
+        }
+
+        Ok(())
     }
 }
 

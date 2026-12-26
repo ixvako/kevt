@@ -24,6 +24,7 @@
 //! - Ordering is `Ord` (on each scheme's type, not on [`Version`], which has
 //!   [`Version::try_cmp`] instead), so a version can be sorted, compared with `<`, and
 //!   used as a key in a `BTreeMap`.
+//! - `Display` prints a version as text that parses back to an equal version.
 //! - Failure is a [`VersionError`], which says what was wrong and never panics.
 //!
 //! # Layout
