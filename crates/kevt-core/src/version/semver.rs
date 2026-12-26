@@ -13,6 +13,7 @@ use super::shared::parse_version_u64;
 use std::cmp::Ordering;
 use std::fmt;
 use std::num::IntErrorKind;
+use std::str::FromStr;
 
 /// One dot-separated identifier of a SemVer pre-release, such as `beta` or `11`
 /// in `1.0.0-beta.11`. The names are the specification's: a *numeric* identifier
@@ -415,6 +416,15 @@ impl fmt::Display for SemanticVersion {
         }
 
         Ok(())
+    }
+}
+
+/// Lets `"1.5.0-beta.1".parse::<SemanticVersion>()` work. It is [`SemanticVersion::parse`] under the
+/// standard trait, with the same rules and errors.
+impl FromStr for SemanticVersion {
+    type Err = VersionError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
     }
 }
 

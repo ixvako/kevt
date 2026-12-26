@@ -188,3 +188,60 @@ fn version_scheme_display_uses_the_registration_names() {
     let names = SCHEMES.map(|scheme| scheme.to_string());
     assert_eq!(names, ["semver", "calver", "windows", "build"]);
 }
+
+// FromStr
+/// Texts every type is tried with, so each one sees both texts it accepts and
+/// texts it rejects.
+const TEXTS: [&str; 16] = [
+    "",
+    " ",
+    "abc",
+    "007",
+    "2301",
+    "+5",
+    "99999999999999999999",
+    "1.5.0",
+    "01.0.0",
+    "1.0.0+001",
+    "1.0.0-alpha_1",
+    "2026.12.1",
+    "2026.7.1",
+    "2026.13.1",
+    "1.5.0.2301",
+    "1..0.5",
+];
+
+/// Checks that `text.parse::<T>()` and the type's own `parse` agree on every
+/// text. `T` stands for any version type: the bounds after `where` list what
+/// the body needs from it.
+fn assert_from_str_matches_parse<T>(parse: fn(&str) -> Result<T, VersionError>)
+where
+    T: std::str::FromStr<Err = VersionError> + std::fmt::Display,
+{
+    for text in TEXTS {
+        // Compared as printed text, because `==` ignores SemVer build metadata.
+        let through_trait = text.parse::<T>().map(|version| version.to_string());
+        let direct = parse(text).map(|version| version.to_string());
+        assert_eq!(through_trait, direct, "{text:?}");
+    }
+}
+
+#[test]
+fn build_number_from_str_matches_parse() {
+    assert_from_str_matches_parse(BuildNumber::parse);
+}
+
+#[test]
+fn windows_version_from_str_matches_parse() {
+    assert_from_str_matches_parse(WindowsVersion::parse);
+}
+
+#[test]
+fn calendar_version_from_str_matches_parse() {
+    assert_from_str_matches_parse(CalendarVersion::parse);
+}
+
+#[test]
+fn semantic_version_from_str_matches_parse() {
+    assert_from_str_matches_parse(SemanticVersion::parse);
+}

@@ -3,6 +3,7 @@
 use super::error::VersionError;
 use super::shared::parse_version_u16;
 use std::fmt;
+use std::str::FromStr;
 
 /// A Windows four-part version, such as `1.5.0.2301`.
 ///
@@ -81,6 +82,15 @@ impl fmt::Display for WindowsVersion {
             self.major, self.minor, self.build, self.revision
         )?;
         Ok(())
+    }
+}
+
+/// Lets `"1.5.0.2301".parse::<WindowsVersion>()` work. It is [`WindowsVersion::parse`] under the
+/// standard trait, with the same rules and errors.
+impl FromStr for WindowsVersion {
+    type Err = VersionError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
     }
 }
 #[cfg(test)]

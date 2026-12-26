@@ -3,6 +3,7 @@
 use super::error::VersionError;
 use super::shared::parse_version_u64;
 use std::fmt;
+use std::str::FromStr;
 
 /// A sequential build number, such as `2301`.
 ///
@@ -46,6 +47,15 @@ impl fmt::Display for BuildNumber {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.0)?;
         Ok(())
+    }
+}
+
+/// Lets `"2301".parse::<BuildNumber>()` work. It is [`BuildNumber::parse`] under the
+/// standard trait, with the same rules and errors.
+impl FromStr for BuildNumber {
+    type Err = VersionError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
     }
 }
 #[cfg(test)]

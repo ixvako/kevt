@@ -79,6 +79,12 @@ pub struct SchemeMismatch {
 /// check pass silently. Deriving it would be worse, ordering schemes by their
 /// position in this enum.
 ///
+/// # Text
+///
+/// `Display` prints a version, and [`Version::parse`] reads it back with the
+/// scheme. There is no `FromStr`: it receives only the text, so it would have to
+/// guess the scheme.
+///
 /// # Limitation
 ///
 /// An app's scheme is fixed at registration. If a publisher changes numbering

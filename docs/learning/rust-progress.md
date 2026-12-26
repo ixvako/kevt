@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-27 (`FromStr`)
+- Wrote `FromStr` for the four scheme types, each delegating to `parse`. The agent wrote the docs and four tests through one generic helper (145 tests pass).
+- Concepts: standard traits, associated types (`type Err`, `Self::Err`), one source of truth for parsing. The tests introduced generics with `where` bounds (not yet written by the developer).
+- Corrected: nothing beyond formatting.
+- Unaided: saw that all four types could implement it from their existing `parse`, and delegated correctly on the first attempt.
+
 ### 2026-12-27 (`Display`)
 - Wrote `Display` for the four scheme types, `PreReleaseIdentifier`, `Version` and `VersionScheme` from an example and an agreed table, and removed the `#[expect(dead_code)]` on `build_metadata`. The agent wrote the docs and three tests (141 tests pass).
 - Concepts: implementing a standard trait, `write!` into a `Formatter`, `{:02}` padding, `enumerate`, `join`.

@@ -25,6 +25,8 @@
 //!   [`Version::try_cmp`] instead), so a version can be sorted, compared with `<`, and
 //!   used as a key in a `BTreeMap`.
 //! - `Display` prints a version as text that parses back to an equal version.
+//! - `FromStr` is the same as `parse`, so `text.parse::<BuildNumber>()` works.
+//!   [`Version`] has no `FromStr`, because it also needs the scheme.
 //! - Failure is a [`VersionError`], which says what was wrong and never panics.
 //!
 //! # Layout

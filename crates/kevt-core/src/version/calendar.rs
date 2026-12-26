@@ -3,6 +3,7 @@
 use super::error::VersionError;
 use super::shared::{parse_version_u8, parse_version_u16};
 use std::fmt;
+use std::str::FromStr;
 
 /// A calendar version in the `YYYY.MM.MICRO` layout, such as `2026.12.1`.
 ///
@@ -92,6 +93,15 @@ impl fmt::Display for CalendarVersion {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}.{:02}.{}", self.year, self.month, self.micro)?;
         Ok(())
+    }
+}
+
+/// Lets `"2026.12.1".parse::<CalendarVersion>()` work. It is [`CalendarVersion::parse`] under the
+/// standard trait, with the same rules and errors.
+impl FromStr for CalendarVersion {
+    type Err = VersionError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
     }
 }
 #[cfg(test)]
