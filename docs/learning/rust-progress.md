@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-27 (error traits)
+- Wrote `Display` and `std::error::Error` for `VersionError` and `SchemeMismatch` by hand. Decided to defer `thiserror` until errors wrap other errors, to avoid a dependency that is not yet needed. The agent wrote the docs and two tests (147 tests pass).
+- Concepts: the `Error` trait, an empty trait `impl` using default methods, error message conventions. The tests introduced a `dyn Error` trait object (not yet written by the developer).
+- Corrected: nothing beyond formatting.
+- Unaided: wrote both implementations without a `_` arm; asked whether `thiserror` is needed and weighed the dependency.
+
 ### 2026-12-27 (`FromStr`)
 - Wrote `FromStr` for the four scheme types, each delegating to `parse`. The agent wrote the docs and four tests through one generic helper (145 tests pass).
 - Concepts: standard traits, associated types (`type Err`, `Self::Err`), one source of truth for parsing. The tests introduced generics with `where` bounds (not yet written by the developer).

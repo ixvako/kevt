@@ -1,5 +1,7 @@
 //! The error type shared by every version scheme.
 
+use std::fmt;
+
 /// Why a piece of text could not be parsed as a version.
 ///
 /// One type serves every scheme, so a caller handles one error whatever the
@@ -32,3 +34,27 @@ pub enum VersionError {
     /// in the SemVer text `01.0.0` or `1.0.0-01`.
     LeadingZero,
 }
+
+/// A short message for logs and users: lowercase with no full stop, so that it
+/// can follow other text, as in `bad release: leading zero`.
+///
+/// The wording is not part of the contract. Code that needs to know what went
+/// wrong should `match` on the variant.
+impl fmt::Display for VersionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Empty => write!(f, "empty version"),
+            Self::NumberOutOfRange => write!(f, "number out of range"),
+            Self::NotParsable => write!(f, "not an unsigned number"),
+            Self::WrongPartCount => write!(f, "wrong number of parts"),
+            Self::InvalidLayout => write!(f, "invalid layout"),
+            Self::InvalidCalendarValue => write!(f, "invalid calendar value"),
+            Self::InvalidCharacter => write!(f, "invalid character"),
+            Self::LeadingZero => write!(f, "leading zero"),
+        }
+    }
+}
+
+// Written by hand, not with `thiserror`: deferred until errors need to wrap
+// other errors (see the backlog in `docs/roadmap.md`).
+impl std::error::Error for VersionError {}

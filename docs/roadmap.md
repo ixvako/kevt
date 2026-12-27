@@ -83,4 +83,5 @@ Scope rule: work belongs to the current milestone, or it waits. "Wouldn't it be 
 - Key rotation and signature thresholds
 - Staged rollouts and delta updates
 - MSI and MSIX installer types
+- `thiserror` for error types, deferred: `VersionError` and `SchemeMismatch` are written by hand. Add the dependency when errors need to wrap other errors (likely with the feed or engine)
 - Selectable CalVer layouts and fuller SemVer support ([ADR 0003](decisions/0003-fixed-version-schemes.md))

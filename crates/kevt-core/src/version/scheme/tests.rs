@@ -245,3 +245,38 @@ fn calendar_version_from_str_matches_parse() {
 fn semantic_version_from_str_matches_parse() {
     assert_from_str_matches_parse(SemanticVersion::parse);
 }
+
+// Errors
+#[test]
+fn version_error_messages_are_lowercase_without_a_full_stop() {
+    use VersionError::*;
+    // The exact wording is free to change; the convention is not.
+    for error in [
+        Empty,
+        NumberOutOfRange,
+        NotParsable,
+        WrongPartCount,
+        InvalidLayout,
+        InvalidCalendarValue,
+        InvalidCharacter,
+        LeadingZero,
+    ] {
+        // Compiles only if the type is a standard error.
+        let message = (&error as &dyn std::error::Error).to_string();
+        assert!(
+            message.starts_with(char::is_lowercase) && !message.ends_with('.'),
+            "{error:?}: {message:?}"
+        );
+    }
+}
+
+#[test]
+fn scheme_mismatch_message_names_the_left_scheme_then_the_right() {
+    let error = SchemeMismatch {
+        left: VersionScheme::SemVer,
+        right: VersionScheme::CalVer,
+    };
+    let message = (&error as &dyn std::error::Error).to_string();
+    let (left, right) = (message.find("semver"), message.find("calver"));
+    assert!(left.is_some() && left < right, "{message:?}");
+}

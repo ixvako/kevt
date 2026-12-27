@@ -64,6 +64,18 @@ pub struct SchemeMismatch {
     pub right: VersionScheme,
 }
 
+/// Names both schemes, as written in a registration, `left` first.
+impl fmt::Display for SchemeMismatch {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "cannot compare a {} version with a  {} version",
+            self.left, self.right
+        )
+    }
+}
+impl std::error::Error for SchemeMismatch {}
+
 /// A version of an app's release, in one of the supported schemes.
 ///
 /// Each variant holds the type that parses and orders its scheme.
