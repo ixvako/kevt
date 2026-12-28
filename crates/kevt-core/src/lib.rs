@@ -15,6 +15,8 @@
 #![warn(missing_docs)]
 
 mod version;
+mod feed;
+
 pub use version::BuildNumber;
 pub use version::CalendarVersion;
 pub use version::SchemeMismatch;
@@ -23,3 +25,5 @@ pub use version::Version;
 pub use version::VersionError;
 pub use version::VersionScheme;
 pub use version::WindowsVersion;
+
+pub use feed::ArtifactKind;

@@ -24,7 +24,7 @@ The order roughly follows the [roadmap](../roadmap.md) milestones.
 | Traits and generics (static dispatch) | M1 | guided | 2026-12-25: wrote `PartialEq`, `Eq`, `PartialOrd` and `Ord` by hand for `SemanticVersion`, with `eq` and `partial_cmp` through `cmp`, from an example; earlier: derived six traits, `parse::<u64>`, `u16::try_from`; has not yet written a trait of their own or a generic function |
 | Trait objects (`dyn Trait`) and when to use them | M1 | not started | |
 | Error design: `Result`, `?`, `thiserror` | M1 | guided | 2026-12-22: wrote `VersionError`, mapped four failure cases to variants with reasons, used `?` in `parse` and `parse_part`; `thiserror` and `Display` not met yet |
-| serde and data modelling | M1 | not started | |
+| serde and data modelling | M1 | guided | 2026-12-28: added `serde` (`derive`) and `serde_json` to `kevt-core`, updated `deny.toml` for `Unicode-3.0`, and wrote `ArtifactKind` with `Serialize`, `Deserialize`, `rename_all = "lowercase"` and `#[non_exhaustive]` |
 | Lifetimes in function signatures and structs | M1 | not started | |
 | Testing: unit, property and matrix tests | M1 | guided | 2026-12-25: agent-written tests from an agreed table (46 for SemVer) caught three of the developer's parse bugs; the developer has not yet written the spec precedence chain test or any property test; earlier: 25 unit tests from a table, which caught the `parts[0]` bug |
 | Visibility and public API design, semver | M1 | guided | 2026-12-25: decided unprompted that `SemanticVersion::new` should be private so `parse` is the only entry point, and made it so; earlier: private field and `pub use` re-export |
@@ -61,6 +61,14 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Corrected: used `String` errors at first; moved to a typed `VersionError` after review.
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
+
+### 2026-12-28 (feed design and `ArtifactKind`)
+- Settled Draft 0 feed rules with the agent (`feed_version` as `"1.0"`, UTC-only timestamps, required `min_downgrade_version` when `allow_downgrade` is true, per-release rejection for unparseable versions, skip unregistered apps, reject duplicate `app.id`, lowercase-normalised `sha256`, `size >= 1`, `counter >= 0`, ASCII rules and path-safe `AppId`). Decided to build a custom UTC timestamp type instead of adding a timestamp crate.
+- Added `serde` (`derive`) and `serde_json` to `kevt-core`, hit the `unicode-ident` `Unicode-3.0` license error in `cargo deny check`, asked what `Unicode-3.0` is, updated `deny.toml`, and got all four checks passing.
+- Wrote `ArtifactKind` in `crates/kevt-core/src/feed.rs` and `mod feed;` in `lib.rs`. The agent added the doc comments and three unit tests.
+- Concepts: Cargo features (`derive`), SPDX `OR`/`AND` license expressions, `#[derive(Serialize, Deserialize)]`, `#[serde(rename_all = "lowercase")]`.
+- Corrected: missed `pub use feed::ArtifactKind;` in `lib.rs` (needed so callers outside `kevt-core` can use the type).
+- Unaided: wrote `ArtifactKind` with all requested derives and attributes correctly on the first attempt; weighed keeping dependencies small by choosing a custom UTC timestamp type over adding a crate.
 
 ### 2026-12-27 (error traits)
 - Wrote `Display` and `std::error::Error` for `VersionError` and `SchemeMismatch` by hand. Decided to defer `thiserror` until errors wrap other errors, to avoid a dependency that is not yet needed. The agent wrote the docs and two tests (147 tests pass).
