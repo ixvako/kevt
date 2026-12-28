@@ -22,7 +22,7 @@ A feed tells kevt which releases exist for which apps, where to get them, and wh
 
 ```json
 {
-  "feed_version": 1,
+  "feed_version": "1.0",
   "counter": 42,
   "generated_at": "2026-01-01T00:00:00Z",
   "expires_at": "2026-01-01T00:15:00Z",
@@ -42,6 +42,19 @@ A feed tells kevt which releases exist for which apps, where to get them, and wh
 }
 ```
 
+## Payload rules
+
+- `feed_version` is a `"<major>.<minor>"` string (currently `"1.0"`). Feeds with an unknown major version are rejected.
+- `counter` is an unsigned integer starting at `0` (`0` is allowed).
+- `generated_at` and `expires_at` must be UTC timestamps ending in `Z`.
+- Duplicate `apps[].id` entries in the same feed are rejected.
+- An app in the feed that is not registered on this device is skipped and logged.
+- `channel` and `platform` are non-empty ASCII strings containing only lowercase letters (`a-z`), digits (`0-9`), `-` and `_` (for example `"stable"`, `"windows-x86_64"`).
+- `artifact.kind` is currently `"exec"` (more kinds such as archive, MSI, pkg and deb will be added later).
+- `artifact.size` must be at least `1` byte (`0` is rejected).
+- `artifact.sha256` accepts lowercase or uppercase hex and is normalised to lowercase.
+- If `allow_downgrade` is `true`, `min_downgrade_version` is required (allowing any older version without a floor is not permitted). If `allow_downgrade` is `false`, `min_downgrade_version` is ignored when absent.
+
 ## Versions
 
 Each app uses one of four schemes: SemVer, CalVer (`YYYY.MM.MICRO`), Windows four-part or sequential build number. The set is fixed ([ADR 0003](../decisions/0003-fixed-version-schemes.md)).
@@ -50,7 +63,7 @@ Each app uses one of four schemes: SemVer, CalVer (`YYYY.MM.MICRO`), Windows fou
 - Versions are compared only within one scheme.
 - Numeric parts compare as numbers, and a pre-release comes before its final release.
 - SemVer build metadata is ignored when ordering.
-- A release whose version does not parse under that scheme fails with a version scheme error.
+- A release whose version does not parse under that scheme is rejected with a version scheme error and skipped (it cannot be upgraded to). The rest of the feed is still processed.
 
 ## Verification rules
 

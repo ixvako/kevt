@@ -39,7 +39,7 @@ interval = "30s"
 
 ## Rules
 
-- `id` must be unique within a distribution and never changes for the life of the app.
+- `id` must be unique within a distribution and never changes for the life of the app. It is a non-empty ASCII string containing only lowercase letters (`a-z`), digits (`0-9`), `.`, `-` and `_`, and must not contain `..` or path separators (it is used in file and directory names across platforms).
 - `version_scheme` is required and never changes for the life of the app ([ADR 0003](../decisions/0003-fixed-version-schemes.md)). A registration that changes it is rejected with a version scheme error.
 - A locked distribution ignores any `source` that isn't one of its own.
 - kevt validates the file on load and reports invalid registrations instead of guessing.
