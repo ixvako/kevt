@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-29 (`Platform` and `feed/releases/` split)
+- Split `feed.rs` into `feed/releases/{artifact_kind, channel, platform, error, shared}.rs` mirroring `version/`, extracted `pub(super) fn is_valid_name` into `shared.rs`, and implemented `Platform`, `PlatformError`, `TryFrom<String>`, `pub fn parse` and `pub fn as_str`, re-exported through `releases.rs`, `feed.rs` and `lib.rs`.
+- Concepts: module hierarchy, `pub(super)` visibility, shared validation helper, `#[serde(try_from = "String")]`.
+- Corrected: unused `use std::fmt;` in `platform.rs` and a copy-pasted doc comment on `Platform::as_str` (both tidied by the agent).
+- Unaided: wrote `Platform` cleanly on the first attempt, extracted `is_valid_name` with `pub(super)` visibility, and mirrored `version/`'s layout without prompting.
+
 ### 2026-12-29 (`Channel` and `#[serde(try_from = "String")]`)
 - Wrote `Channel`, `ChannelError` (with `Display` and `std::error::Error`), `Channel::parse` (using a closure in `chars().all(...)`) and `TryFrom<String>` in `feed.rs`, and re-exported `ArtifactKind`, `Channel` and `ChannelError` in `lib.rs`.
 - Concepts: `#[serde(try_from = "String")]` to prevent bypassing newtype validation, `TryFrom`, closures with `chars().all`.
