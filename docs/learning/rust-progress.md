@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-29 (`AppId`)
+- Wrote `AppId`, `AppIdError`, `is_valid_name_with_dots` in `feed/releases/` and re-exported both through `releases.rs`, `feed.rs` and `lib.rs`.
+- Concepts: `#[serde(try_from = "String")]`, path-safety validation, reusing shared helpers accurately.
+- Corrected: initially reused `is_valid_name` (which rejected `.`), copy-pasted `"invalid platform"` in `AppIdError`'s `Display`, and missed `pub use feed::AppIdError;`. Fixed all three after review, and added a trailing-dot check (`!text.ends_with('.')`).
+- Unaided: added `starts_with('.')`, `contains("..")` and `ends_with('.')` checks, and wrote `is_valid_name_with_dots` to keep `Channel`/`Platform` strict while allowing `.` in `AppId`.
+
 ### 2026-12-29 (`Platform` and `feed/releases/` split)
 - Split `feed.rs` into `feed/releases/{artifact_kind, channel, platform, error, shared}.rs` mirroring `version/`, extracted `pub(super) fn is_valid_name` into `shared.rs`, and implemented `Platform`, `PlatformError`, `TryFrom<String>`, `pub fn parse` and `pub fn as_str`, re-exported through `releases.rs`, `feed.rs` and `lib.rs`.
 - Concepts: module hierarchy, `pub(super)` visibility, shared validation helper, `#[serde(try_from = "String")]`.

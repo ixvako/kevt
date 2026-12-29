@@ -21,3 +21,14 @@ impl fmt::Display for PlatformError {
     }
 }
 impl std::error::Error for PlatformError {}
+
+/// Error returned when text is not a valid [`super::AppId`].
+#[derive(Debug, PartialEq, Eq)]
+pub struct AppIdError;
+
+impl fmt::Display for AppIdError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "invalid app id")
+    }
+}
+impl std::error::Error for AppIdError {}
