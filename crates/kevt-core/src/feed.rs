@@ -9,5 +9,6 @@ mod releases;
 pub use releases::ArtifactKind;
 pub use releases::Channel;
 pub use releases::Platform;
-pub use releases::{ChannelError, PlatformError, AppIdError};
+pub use releases::{ChannelError, PlatformError, AppIdError, Sha256Error};
 pub use releases::AppId;
+pub use releases::Sha256;

@@ -32,3 +32,14 @@ impl fmt::Display for AppIdError {
     }
 }
 impl std::error::Error for AppIdError {}
+
+/// Error returned when text is not a valid [`super::Sha256`] digest.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Sha256Error;
+
+impl fmt::Display for Sha256Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "invalid sha256")
+    }
+}
+impl std::error::Error for Sha256Error {}

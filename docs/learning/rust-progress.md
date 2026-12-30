@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2026-12-30 (`Sha256` and `#[serde(try_from, into)]`)
+- Wrote `Sha256([u8; 32])`, `Sha256Error`, `parse`, `as_bytes`, `Display`, `From<Sha256> for String` and `TryFrom<String>` in `feed/releases/sha256.rs`, and re-exported both through `releases.rs`, `feed.rs` and `lib.rs`.
+- Concepts: fixed-size byte arrays `[u8; 32]`, `0u8` type suffix, byte-indexed `&str` slices, `u8::from_str_radix`, `.map_err`, `#[serde(try_from = "String", into = "String")]`.
+- Corrected: nothing needed fixing (optional note: `Copy` could be derived on `Sha256`).
+- Unaided: wrote the complete `Sha256` type, error, `Display`, `From`/`TryFrom` and re-exports cleanly on the first attempt; asked good clarifying questions on `[0u8; 2]`, string slicing, `from_str_radix` and `map_err`.
+
 ### 2026-12-29 (`AppId`)
 - Wrote `AppId`, `AppIdError`, `is_valid_name_with_dots` in `feed/releases/` and re-exported both through `releases.rs`, `feed.rs` and `lib.rs`.
 - Concepts: `#[serde(try_from = "String")]`, path-safety validation, reusing shared helpers accurately.
