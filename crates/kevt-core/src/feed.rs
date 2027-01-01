@@ -8,6 +8,7 @@ mod error;
 mod releases;
 mod timestamp;
 mod version;
+mod payload;
 
 pub use releases::AppId;
 pub use releases::Artifact;
@@ -21,3 +22,5 @@ pub use releases::{AppIdError, ChannelError, PlatformError, Sha256Error};
 pub use error::{FeedVersionError, UtcTimestampError};
 pub use timestamp::UtcTimestamp;
 pub use version::FeedVersion;
+pub use payload::RawFeedApp;
+pub use payload::RawFeedPayload;

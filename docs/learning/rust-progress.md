@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2027-01-02 (`RawFeedApp` and `RawFeedPayload`)
+- Wrote `RawFeedApp` and `RawFeedPayload` with `#[serde(deny_unknown_fields)]` in `feed/payload.rs`, completing the wire-layer feed payload types, and re-exported both through `feed.rs` and `lib.rs`.
+- Concepts: composing nested structs and `Vec<T>` with `serde`.
+- Corrected: nothing.
+- Unaided: wrote both structs and all re-exports cleanly on the first attempt.
+
 ### 2027-01-01 (`RawRelease`)
 - Wrote `RawRelease` with `#[serde(deny_unknown_fields)]` and `#[serde(default)]` on `min_downgrade_version` in `feed/releases/release.rs`, re-exported through `releases.rs`, `feed.rs` and `lib.rs`.
 - Concepts: field-level vs struct-level `#[serde(default)]`, `Option<String>` for omitted/null JSON fields.
