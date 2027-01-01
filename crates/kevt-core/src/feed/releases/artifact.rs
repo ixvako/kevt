@@ -1,7 +1,7 @@
-use std::num::NonZeroU64;
-use serde::{Deserialize, Serialize};
 use super::artifact_kind::ArtifactKind;
 use super::sha256::Sha256;
+use serde::{Deserialize, Serialize};
+use std::num::NonZeroU64;
 
 /// Downloadable installer metadata for a release.
 ///
@@ -24,4 +24,3 @@ pub struct Artifact {
 
 #[cfg(test)]
 mod tests;
-

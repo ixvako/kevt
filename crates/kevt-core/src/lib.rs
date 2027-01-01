@@ -12,8 +12,9 @@
 //!   scheme the app registered. [`Version::try_cmp`] compares two of them, and
 //!   returns [`SchemeMismatch`] if their schemes differ.
 //! - Feed payload types (in progress): [`FeedVersion`], [`UtcTimestamp`],
-//!   [`Artifact`], [`ArtifactKind`], [`AppId`], [`Channel`], [`Platform`] and
-//!   [`Sha256`] (with their error types), matching `docs/spec/feed.md`.
+//!   [`RawRelease`], [`Artifact`], [`ArtifactKind`], [`AppId`], [`Channel`],
+//!   [`Platform`] and [`Sha256`] (with their error types), matching
+//!   `docs/spec/feed.md`.
 
 #![warn(missing_docs)]
 
@@ -31,6 +32,7 @@ pub use version::WindowsVersion;
 
 pub use feed::AppId;
 pub use feed::AppIdError;
+pub use feed::Artifact;
 pub use feed::ArtifactKind;
 pub use feed::Channel;
 pub use feed::ChannelError;
@@ -38,8 +40,8 @@ pub use feed::FeedVersion;
 pub use feed::FeedVersionError;
 pub use feed::Platform;
 pub use feed::PlatformError;
+pub use feed::RawRelease;
 pub use feed::Sha256;
 pub use feed::Sha256Error;
 pub use feed::UtcTimestamp;
 pub use feed::UtcTimestampError;
-pub use feed::Artifact;

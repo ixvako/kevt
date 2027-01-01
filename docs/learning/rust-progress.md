@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2027-01-01 (`RawRelease`)
+- Wrote `RawRelease` with `#[serde(deny_unknown_fields)]` and `#[serde(default)]` on `min_downgrade_version` in `feed/releases/release.rs`, re-exported through `releases.rs`, `feed.rs` and `lib.rs`.
+- Concepts: field-level vs struct-level `#[serde(default)]`, `Option<String>` for omitted/null JSON fields.
+- Corrected: initially put `#[serde(default)]` on the struct instead of the `min_downgrade_version` field; moved it right after review.
+- Unaided: wired all fields, types, `deny_unknown_fields` and re-exports cleanly.
+
 ### 2027-01-01 (`Artifact`)
 - Wrote `Artifact` (`locator`, `sha256: Sha256`, `size: NonZeroU64`, `kind: ArtifactKind`) with `#[serde(deny_unknown_fields)]` in `feed/releases/artifact.rs`, and re-exported it through `releases.rs`, `feed.rs` and `lib.rs`.
 - Concepts: composing validated newtypes in a struct, `std::num::NonZeroU64`, `#[serde(deny_unknown_fields)]`.
