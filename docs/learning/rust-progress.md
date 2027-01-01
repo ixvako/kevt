@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2027-01-01 (`UtcTimestamp`)
+- Wrote `UtcTimestamp` (6 fields, `Ord` derived from field order), `UtcTimestampError` (`#[non_exhaustive]` enum), `parse` with Gregorian leap-year rules, `parse_digits_u16`/`parse_digits_u8`, getters, `Display`, `From<UtcTimestamp> for String` and `TryFrom<String>` in `feed/timestamp.rs` and `feed/error.rs`, re-exported through `feed.rs` and `lib.rs`.
+- Concepts: fixed-width ASCII slicing (`&text[start..end]` vs unsized `str`), `#[non_exhaustive]` error enums, byte/digit validation before `.parse()`.
+- Corrected: date separators initially checked `':'` instead of `'-'`, redundant early `contains('T')`/`contains('Z')` check, missing ASCII-digit checks (caught by `+`-sign tests), and `unused_parens` warnings on `match` arms. All fixed after review.
+- Unaided: designed the typed `UtcTimestampError` enum, exact leap-year logic, field ordering for chronological `Ord`, getters and all re-exports.
+
 ### 2026-12-31 (`FeedVersion`)
 - Wrote `FeedVersion` (`major: u16`, `minor: u16`), `FeedVersionError`, `parse`, `Display`, `From<FeedVersion> for String` and `TryFrom<String>` in `feed/version.rs` and `feed/error.rs`, re-exported through `feed.rs` and `lib.rs`.
 - Concepts: `#[serde(try_from = "String", into = "String")]`, splitting and parsing numeric parts, designing getters (`major()`/`minor()` vs `as_str()`).

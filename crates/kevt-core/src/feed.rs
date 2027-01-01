@@ -6,6 +6,7 @@
 
 mod error;
 mod releases;
+mod timestamp;
 mod version;
 
 pub use releases::AppId;
@@ -15,5 +16,6 @@ pub use releases::Platform;
 pub use releases::Sha256;
 pub use releases::{AppIdError, ChannelError, PlatformError, Sha256Error};
 
-pub use error::FeedVersionError;
+pub use error::{FeedVersionError, UtcTimestampError};
+pub use timestamp::UtcTimestamp;
 pub use version::FeedVersion;

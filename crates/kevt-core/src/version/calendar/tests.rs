@@ -33,9 +33,9 @@ fn calendar_parse_accepts_padded_month_and_micro() {
 #[test]
 fn calendar_parse_accepts_lowest_year() {
     assert!(matches!(
-        CalendarVersion::parse("1000.01.0"),
+        CalendarVersion::parse("1970.01.0"),
         Ok(CalendarVersion {
-            year: 1000,
+            year: 1970,
             month: 1,
             micro: 0
         })
@@ -184,9 +184,9 @@ fn calendar_parse_rejects_month_zero() {
     ));
 }
 #[test]
-fn calendar_parse_rejects_year_below_1000() {
+fn calendar_parse_rejects_year_below_1970() {
     assert!(matches!(
-        CalendarVersion::parse("0999.12.1"),
+        CalendarVersion::parse("1969.12.1"),
         Err(VersionError::InvalidCalendarValue)
     ));
 }
@@ -252,13 +252,13 @@ fn calendar_new_accepts_unpadded_month() {
 }
 #[test]
 fn calendar_new_accepts_boundaries() {
-    assert!(CalendarVersion::new(1000, 1, 0).is_ok());
+    assert!(CalendarVersion::new(1970, 1, 0).is_ok());
     assert!(CalendarVersion::new(9999, 12, 65535).is_ok());
 }
 #[test]
 fn calendar_new_rejects_year_out_of_range() {
     assert!(matches!(
-        CalendarVersion::new(999, 12, 1),
+        CalendarVersion::new(1969, 12, 1),
         Err(VersionError::InvalidCalendarValue)
     ));
     assert!(matches!(

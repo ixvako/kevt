@@ -29,10 +29,10 @@ impl CalendarVersion {
     ///
     /// # Errors
     ///
-    /// [`VersionError::InvalidCalendarValue`] if the year is outside 1000 to 9999
+    /// [`VersionError::InvalidCalendarValue`] if the year is outside 1970 to 9999
     /// or the month is outside 1 to 12.
     pub fn new(year: u16, month: u8, micro: u16) -> Result<Self, VersionError> {
-        if !(1000..=9999).contains(&year) {
+        if !(1970..=9999).contains(&year) {
             return Err(VersionError::InvalidCalendarValue);
         }
         if !(1..=12).contains(&month) {
