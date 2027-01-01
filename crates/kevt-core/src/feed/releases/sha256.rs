@@ -1,6 +1,6 @@
-use std::fmt;
-use serde::{Deserialize, Serialize};
 use super::error::Sha256Error;
+use serde::{Deserialize, Serialize};
+use std::fmt;
 
 /// A SHA-256 digest stored as 32 raw bytes.
 ///

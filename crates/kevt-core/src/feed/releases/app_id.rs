@@ -1,6 +1,6 @@
-use serde::{Deserialize, Serialize};
-use super::shared::is_valid_name_with_dots;
 use super::error::AppIdError;
+use super::shared::is_valid_name_with_dots;
+use serde::{Deserialize, Serialize};
 
 /// A stable, reverse-DNS style application identifier, such as
 /// `com.acme.monitor`.
@@ -27,7 +27,8 @@ impl AppId {
         if is_valid_name_with_dots(text)
             && !text.starts_with('.')
             && !text.contains("..")
-            && !text.ends_with('.') {
+            && !text.ends_with('.')
+        {
             Ok(Self(text.to_owned()))
         } else {
             Err(AppIdError)

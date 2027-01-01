@@ -1,6 +1,6 @@
-use serde::{Deserialize, Serialize};
 use super::error::ChannelError;
 use super::shared::is_valid_name;
+use serde::{Deserialize, Serialize};
 
 /// A release channel name, such as `stable` or `beta`.
 ///

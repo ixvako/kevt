@@ -1,6 +1,6 @@
-use std::fmt;
-use serde::{Deserialize, Serialize};
 use super::error::FeedVersionError;
+use serde::{Deserialize, Serialize};
+use std::fmt;
 
 /// The schema version of a feed payload, written as `"<major>.<minor>"`
 /// (currently `"1.0"`).
@@ -40,7 +40,7 @@ impl FeedVersion {
         let minor: u16 = Self::parse_part_u16(parts[1])?;
         Ok(FeedVersion { major, minor })
     }
-    
+
     fn parse_part_u16(text: &str) -> Result<u16, FeedVersionError> {
         if text.len() > 1 && text.starts_with('0') {
             return Err(FeedVersionError);
@@ -57,7 +57,6 @@ impl FeedVersion {
     pub fn minor(&self) -> u16 {
         self.minor
     }
-
 }
 
 impl fmt::Display for FeedVersion {

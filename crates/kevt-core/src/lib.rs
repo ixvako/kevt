@@ -17,8 +17,8 @@
 
 #![warn(missing_docs)]
 
-mod version;
 mod feed;
+mod version;
 
 pub use version::BuildNumber;
 pub use version::CalendarVersion;
@@ -29,14 +29,14 @@ pub use version::VersionError;
 pub use version::VersionScheme;
 pub use version::WindowsVersion;
 
+pub use feed::AppId;
+pub use feed::AppIdError;
 pub use feed::ArtifactKind;
 pub use feed::Channel;
 pub use feed::ChannelError;
-pub use feed::Platform;
-pub use feed::PlatformError;
-pub use feed::AppId;
-pub use feed::AppIdError;
-pub use feed::Sha256;
-pub use feed::Sha256Error;
 pub use feed::FeedVersion;
 pub use feed::FeedVersionError;
+pub use feed::Platform;
+pub use feed::PlatformError;
+pub use feed::Sha256;
+pub use feed::Sha256Error;
