@@ -15,6 +15,7 @@ pub use releases::Channel;
 pub use releases::Platform;
 pub use releases::Sha256;
 pub use releases::{AppIdError, ChannelError, PlatformError, Sha256Error};
+pub use releases::Artifact;
 
 pub use error::{FeedVersionError, UtcTimestampError};
 pub use timestamp::UtcTimestamp;

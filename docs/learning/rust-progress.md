@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2027-01-01 (`Artifact`)
+- Wrote `Artifact` (`locator`, `sha256: Sha256`, `size: NonZeroU64`, `kind: ArtifactKind`) with `#[serde(deny_unknown_fields)]` in `feed/releases/artifact.rs`, and re-exported it through `releases.rs`, `feed.rs` and `lib.rs`.
+- Concepts: composing validated newtypes in a struct, `std::num::NonZeroU64`, `#[serde(deny_unknown_fields)]`.
+- Corrected: nothing.
+- Unaided: wrote `Artifact` cleanly on the first attempt and asked whether a composite struct needs its own `parse` method.
+
 ### 2027-01-01 (`UtcTimestamp`)
 - Wrote `UtcTimestamp` (6 fields, `Ord` derived from field order), `UtcTimestampError` (`#[non_exhaustive]` enum), `parse` with Gregorian leap-year rules, `parse_digits_u16`/`parse_digits_u8`, getters, `Display`, `From<UtcTimestamp> for String` and `TryFrom<String>` in `feed/timestamp.rs` and `feed/error.rs`, re-exported through `feed.rs` and `lib.rs`.
 - Concepts: fixed-width ASCII slicing (`&text[start..end]` vs unsized `str`), `#[non_exhaustive]` error enums, byte/digit validation before `.parse()`.
