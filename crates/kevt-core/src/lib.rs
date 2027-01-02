@@ -12,7 +12,8 @@
 //!   scheme the app registered. [`Version::try_cmp`] compares two of them, and
 //!   returns [`SchemeMismatch`] if their schemes differ.
 //! - Feed payload types (in progress): [`RawFeedPayload`], [`RawFeedApp`],
-//!   [`FeedVersion`], [`UtcTimestamp`], [`RawRelease`], [`Artifact`],
+//!   [`RawRelease`], [`ResolvedFeed`], [`FeedPayload`], [`FeedApp`],
+//!   [`Release`], [`FeedVersion`], [`UtcTimestamp`], [`Artifact`],
 //!   [`ArtifactKind`], [`AppId`], [`Channel`], [`Platform`] and [`Sha256`]
 //!   (with their error types), matching `docs/spec/feed.md`.
 
@@ -36,6 +37,8 @@ pub use feed::Artifact;
 pub use feed::ArtifactKind;
 pub use feed::Channel;
 pub use feed::ChannelError;
+pub use feed::FeedApp;
+pub use feed::FeedPayload;
 pub use feed::FeedResolverError;
 pub use feed::FeedVersion;
 pub use feed::FeedVersionError;
@@ -45,7 +48,9 @@ pub use feed::RawFeedApp;
 pub use feed::RawFeedPayload;
 pub use feed::RawRelease;
 pub use feed::RejectedRelease;
+pub use feed::Release;
 pub use feed::ReleaseRejectReason;
+pub use feed::ResolvedFeed;
 pub use feed::Sha256;
 pub use feed::Sha256Error;
 pub use feed::UtcTimestamp;

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// Deserialises through [`TryFrom<String>`] so invalid identifiers cannot
 /// bypass validation.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String")]
 pub struct AppId(String);
 

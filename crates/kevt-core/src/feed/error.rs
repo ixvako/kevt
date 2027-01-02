@@ -68,7 +68,7 @@ impl fmt::Display for FeedResolverError {
 impl std::error::Error for FeedResolverError {}
 
 /// Why a single release entry was rejected and skipped during feed resolution.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ReleaseRejectReason {
     /// The release's `version` did not parse under the app's registered scheme.
@@ -94,7 +94,7 @@ impl fmt::Display for ReleaseRejectReason {
 impl std::error::Error for ReleaseRejectReason {}
 
 /// Record of one release that was skipped during feed resolution.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct RejectedRelease {
     /// Application the rejected release belonged to.
@@ -109,8 +109,9 @@ impl fmt::Display for RejectedRelease {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "release rejected for app {}: {}",
+            "release rejected for app {} with version {}: {}",
             self.app_id.as_str(),
+            self.raw_version,
             self.reason
         )
     }

@@ -25,5 +25,9 @@ pub use error::{
 };
 pub use payload::RawFeedApp;
 pub use payload::RawFeedPayload;
+pub use resolve::FeedApp;
+pub use resolve::FeedPayload;
+pub use resolve::Release;
+pub use resolve::ResolvedFeed;
 pub use timestamp::UtcTimestamp;
 pub use version::FeedVersion;

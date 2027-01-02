@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2027-01-03 (resolved feed structs)
+- Added `Hash` derive to `AppId`, wrote `Release`, `FeedApp`, `FeedPayload` and `ResolvedFeed` in `feed/resolve.rs`, and re-exported them through `feed.rs` and `lib.rs`.
+- Concepts: deriving `Hash` for `HashSet` keys, separating raw wire structs from validated domain structs.
+- Corrected (flagged for next step): four field names differ from `RawFeedApp`/`RawFeedPayload` (`app_id` vs `id`, `expired_at` vs `expires_at`, `app` vs `apps`, `rejected_release` vs `rejected_releases`).
+- Unaided: added `Hash` to `AppId` and wired all four structs and re-exports cleanly.
+
 ### 2027-01-02 (feed resolution error types)
 - Wrote `FeedResolverError`, `ReleaseRejectReason` and `RejectedRelease` (all `#[non_exhaustive]`, with `Display` and `std::error::Error`) in `feed/error.rs`, re-exported through `feed.rs` and `lib.rs`.
 - Concepts: data-carrying error enums wrapping existing error types (`VersionError`), `#[non_exhaustive]` on error structs and enums.
