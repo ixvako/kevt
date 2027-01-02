@@ -44,10 +44,7 @@ fn raw_feed_payload_serde_round_trips_spec_example() {
     assert_eq!(parsed.apps.len(), 1);
     assert_eq!(parsed.apps[0].id.as_str(), "com.acme.monitor");
     assert_eq!(parsed.apps[0].releases.len(), 1);
-    assert_eq!(
-        parsed.apps[0].releases[0].artifact.kind,
-        ArtifactKind::Exec
-    );
+    assert_eq!(parsed.apps[0].releases[0].artifact.kind, ArtifactKind::Exec);
 
     let re_encoded = serde_json::to_string(&parsed).expect("serialize payload");
     let reparsed: RawFeedPayload = serde_json::from_str(&re_encoded).expect("reparse payload");

@@ -1,3 +1,6 @@
+use super::releases::AppId;
+use super::version::FeedVersion;
+use crate::VersionError;
 use std::fmt;
 
 /// Error returned when text is not a valid [`super::FeedVersion`].
@@ -40,3 +43,76 @@ impl fmt::Display for UtcTimestampError {
     }
 }
 impl std::error::Error for UtcTimestampError {}
+
+/// Error returned when a feed payload cannot be resolved against local app
+/// registrations.
+#[derive(Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FeedResolverError {
+    /// The feed payload uses a major schema version this build does not support.
+    UnsupportedFeedVersion(FeedVersion),
+    /// The same application identifier appeared more than once in `apps`.
+    DuplicateApp(AppId),
+}
+
+impl fmt::Display for FeedResolverError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnsupportedFeedVersion(version) => {
+                write!(f, "unsupported feed version: {}", version)
+            }
+            Self::DuplicateApp(app) => write!(f, "duplicate app: {}", app.as_str()),
+        }
+    }
+}
+impl std::error::Error for FeedResolverError {}
+
+/// Why a single release entry was rejected and skipped during feed resolution.
+#[derive(Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ReleaseRejectReason {
+    /// The release's `version` did not parse under the app's registered scheme.
+    InvalidVersion(VersionError),
+    /// The release's `min_downgrade_version` did not parse under the app's
+    /// registered scheme.
+    InvalidMinDowngradeVersion(VersionError),
+    /// `allow_downgrade` was `true` without a `min_downgrade_version`.
+    MissingMinDowngradeVersion,
+}
+
+impl fmt::Display for ReleaseRejectReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidVersion(err) => write!(f, "invalid version: {}", err),
+            Self::InvalidMinDowngradeVersion(err) => {
+                write!(f, "invalid min downgrade version: {}", err)
+            }
+            Self::MissingMinDowngradeVersion => write!(f, "missing min downgrade version"),
+        }
+    }
+}
+impl std::error::Error for ReleaseRejectReason {}
+
+/// Record of one release that was skipped during feed resolution.
+#[derive(Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct RejectedRelease {
+    /// Application the rejected release belonged to.
+    pub app_id: AppId,
+    /// Raw version string from the feed entry that was rejected.
+    pub raw_version: String,
+    /// Why the release was rejected.
+    pub reason: ReleaseRejectReason,
+}
+
+impl fmt::Display for RejectedRelease {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "release rejected for app {}: {}",
+            self.app_id.as_str(),
+            self.reason
+        )
+    }
+}
+impl std::error::Error for RejectedRelease {}

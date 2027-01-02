@@ -5,10 +5,11 @@
 //! envelope step, not here.
 
 mod error;
+mod payload;
 mod releases;
+mod resolve;
 mod timestamp;
 mod version;
-mod payload;
 
 pub use releases::AppId;
 pub use releases::Artifact;
@@ -19,8 +20,10 @@ pub use releases::RawRelease;
 pub use releases::Sha256;
 pub use releases::{AppIdError, ChannelError, PlatformError, Sha256Error};
 
-pub use error::{FeedVersionError, UtcTimestampError};
-pub use timestamp::UtcTimestamp;
-pub use version::FeedVersion;
+pub use error::{
+    FeedResolverError, FeedVersionError, RejectedRelease, ReleaseRejectReason, UtcTimestampError,
+};
 pub use payload::RawFeedApp;
 pub use payload::RawFeedPayload;
+pub use timestamp::UtcTimestamp;
+pub use version::FeedVersion;

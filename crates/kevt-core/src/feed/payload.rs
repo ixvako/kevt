@@ -1,8 +1,8 @@
-use serde::{Deserialize, Serialize};
+use super::releases::AppId;
+use super::releases::RawRelease;
 use super::timestamp::UtcTimestamp;
 use super::version::FeedVersion;
-use super::releases::RawRelease;
-use super::releases::AppId;
+use serde::{Deserialize, Serialize};
 
 /// One application's releases as received in a feed payload, before version
 /// parsing.
@@ -41,4 +41,3 @@ pub struct RawFeedPayload {
 
 #[cfg(test)]
 mod tests;
-

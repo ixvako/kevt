@@ -62,6 +62,12 @@ Newest first. One dated entry per session: what was written, concepts exercised,
 - Unaided: derived `Ord` correctly and explained why `PartialOrd` alone was not enough.
 -->
 
+### 2027-01-02 (feed resolution error types)
+- Wrote `FeedResolverError`, `ReleaseRejectReason` and `RejectedRelease` (all `#[non_exhaustive]`, with `Display` and `std::error::Error`) in `feed/error.rs`, re-exported through `feed.rs` and `lib.rs`.
+- Concepts: data-carrying error enums wrapping existing error types (`VersionError`), `#[non_exhaustive]` on error structs and enums.
+- Corrected: `UnsupportedFeedVersion` initially wrapped `FeedVersionError` instead of `FeedVersion` (the version parsed validly; its major number is what's unsupported), and `RejectedRelease` was missing `raw_version: String`. Both fixed right after review.
+- Unaided: wrote all three error types, `Display` impls, `Error` impls and re-exports cleanly on the first attempt.
+
 ### 2027-01-02 (`RawFeedApp` and `RawFeedPayload`)
 - Wrote `RawFeedApp` and `RawFeedPayload` with `#[serde(deny_unknown_fields)]` in `feed/payload.rs`, completing the wire-layer feed payload types, and re-exported both through `feed.rs` and `lib.rs`.
 - Concepts: composing nested structs and `Vec<T>` with `serde`.
